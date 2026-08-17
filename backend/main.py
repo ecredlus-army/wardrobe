@@ -1,14 +1,33 @@
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import settings_store, wardrobe_store, weather
+from . import claude_client, history_store, settings_store, wardrobe_store, weather
 
 
 class SettingsRequest(BaseModel):
     home_location: str
+
+
+class QnaItem(BaseModel):
+    question: str
+    answer: str
+
+
+class ScenarioRequest(BaseModel):
+    scenario: str
+
+
+class OutfitsRequest(BaseModel):
+    scenario: str
+    qna: list[QnaItem] = []
+    needs_weather: bool = False
+    location: str | None = None
+    date_start: str | None = None
+    date_end: str | None = None
 
 
 def create_app(base_dir: Path) -> FastAPI:
@@ -35,6 +54,52 @@ def create_app(base_dir: Path) -> FastAPI:
         except weather.WeatherError as error:
             raise HTTPException(status_code=400, detail=str(error))
         return settings_store.save_settings(data_dir / "settings.json", geo["name"], geo["lat"], geo["lon"])
+
+    @app.post("/api/questions")
+    def post_questions(req: ScenarioRequest):
+        items = wardrobe_store.load_wardrobe(data_dir / "wardrobe.json")
+        history = history_store.load_history(data_dir / "history.json")
+        try:
+            return claude_client.ask_questions(req.scenario, items, history)
+        except claude_client.ClaudeCLIError as error:
+            raise HTTPException(status_code=502, detail=str(error))
+
+    @app.post("/api/outfits")
+    def post_outfits(req: OutfitsRequest):
+        items = wardrobe_store.load_wardrobe(data_dir / "wardrobe.json")
+        history = history_store.load_history(data_dir / "history.json")
+        weather_payload = None
+
+        if req.needs_weather and req.location and req.date_start and req.date_end:
+            try:
+                geo = weather.geocode(req.location)
+                weather_payload = weather.get_weather_for_range(
+                    geo["lat"],
+                    geo["lon"],
+                    date.fromisoformat(req.date_start),
+                    date.fromisoformat(req.date_end),
+                    today=date.today(),
+                )
+            except weather.WeatherError as error:
+                weather_payload = {"error": str(error)}
+        elif not req.needs_weather:
+            settings = settings_store.load_settings(data_dir / "settings.json")
+            if settings:
+                try:
+                    today = date.today()
+                    weather_payload = weather.get_weather_for_range(
+                        settings["lat"], settings["lon"], today, today, today=today
+                    )
+                except weather.WeatherError:
+                    weather_payload = None
+
+        qna = [item.model_dump() for item in req.qna]
+        try:
+            result = claude_client.ask_outfits(req.scenario, qna, weather_payload, items, history)
+        except claude_client.ClaudeCLIError as error:
+            raise HTTPException(status_code=502, detail=str(error))
+
+        return {"weather": weather_payload, "options": result["options"]}
 
     # --- future tasks insert new @app.get/@app.post routes above this line ---
 
