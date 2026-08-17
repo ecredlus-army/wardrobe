@@ -83,6 +83,39 @@ def test_post_outfits_resolves_weather_from_location_when_trip_like(tmp_path, mo
     assert captured["weather_payload"] == {"kind": "forecast", "days": []}
 
 
+def test_post_outfits_degrades_to_error_payload_when_geocode_fails_for_trip(tmp_path, monkeypatch):
+    def raise_geocode_error(location):
+        raise weather.WeatherError("some message")
+
+    monkeypatch.setattr(weather, "geocode", raise_geocode_error)
+    monkeypatch.setattr(
+        claude_client,
+        "ask_outfits",
+        lambda *a, **k: {
+            "options": [
+                {"id": 1, "items": [1], "generic_items": [], "rationale": "r1", "weather_fit": None, "occasion_fit": "o1"},
+                {"id": 2, "items": [1], "generic_items": [], "rationale": "r2", "weather_fit": None, "occasion_fit": "o2"},
+                {"id": 3, "items": [1], "generic_items": [], "rationale": "r3", "weather_fit": None, "occasion_fit": "o3"},
+            ]
+        },
+    )
+    client = TestClient(_make_app(tmp_path))
+
+    response = client.post(
+        "/api/outfits",
+        json={
+            "scenario": "conference trip",
+            "needs_weather": True,
+            "location": "Nowhereville",
+            "date_start": "2026-08-20",
+            "date_end": "2026-08-22",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["weather"] == {"error": "some message"}
+
+
 def test_post_outfits_uses_saved_home_location_when_not_trip_like(tmp_path, monkeypatch):
     monkeypatch.setattr(
         weather, "get_weather_for_range", lambda lat, lon, start, end, today: {"kind": "forecast", "days": []}
