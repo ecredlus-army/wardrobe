@@ -1,44 +1,53 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --bg: #faf3ea;
-  --surface: #fffcf7;
-  --surface-raised: #ffffff;
-  --ink: #241c15;
-  --ink-soft: #756a5c;
-  --ink-faint: #a89b8a;
-  --border: #e6dac8;
-  --border-strong: #d8c8ae;
+  --bg-1: #0e1a1d;
+  --bg-2: #132a33;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-solid: #17262b;
+  --surface-raised: rgba(255, 255, 255, 0.07);
+  --ink: #eaf4f2;
+  --ink-soft: #9fb7bb;
+  --ink-faint: #6c868c;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
 
-  --accent: #c1502e;
-  --accent-dark: #a13f22;
-  --accent-tint: #f3ddd0;
-  --accent-ink: #fffaf5;
+  --accent-a: #16c2a6;
+  --accent-b: #3b8bf6;
+  --accent-ink: #f4fffd;
+  --accent-tint: rgba(22, 194, 166, 0.16);
 
-  --error-bg: #fbe4de;
-  --error-ink: #8a2e1b;
-  --warning-bg: #faeed2;
-  --warning-ink: #7a5726;
+  --error-bg: rgba(255, 99, 99, 0.12);
+  --error-ink: #ffb2b2;
+  --error-border: #ff6b6b;
+  --warning-bg: rgba(255, 196, 84, 0.12);
+  --warning-ink: #ffd27a;
+  --warning-border: #e8a93d;
 
-  --shadow-sm: 0 1px 2px rgba(36, 28, 21, 0.06);
-  --shadow-md: 0 8px 24px -8px rgba(36, 28, 21, 0.18);
-  --shadow-lift: 0 12px 28px -10px rgba(193, 80, 46, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 20px 50px -22px rgba(22, 194, 166, 0.3);
+  --shadow-lift: 0 14px 34px -12px rgba(59, 139, 246, 0.5);
 
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Work Sans", -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Sora", -apple-system, sans-serif;
+  --font-body: "Manrope", -apple-system, "Segoe UI", sans-serif;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent-a);
+  outline-offset: 2px;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
+  background: radial-gradient(circle at 18% -10%, var(--bg-2) 0%, var(--bg-1) 55%) fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
@@ -68,19 +77,20 @@ body {
 .brand h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 2.4rem;
-  letter-spacing: -0.01em;
-  color: var(--ink);
+  font-weight: 800;
+  font-size: 2.3rem;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #ffffff, #bfe6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .tagline {
   margin: 0.15rem 0 0;
-  font-family: var(--font-display);
-  font-style: italic;
   font-weight: 500;
   color: var(--ink-soft);
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .tabs {
@@ -94,8 +104,8 @@ body {
   border: none;
   padding: 0.3rem 0 0.6rem;
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-size: 0.92rem;
+  font-weight: 600;
   color: var(--ink-faint);
   cursor: pointer;
   position: relative;
@@ -109,7 +119,7 @@ body {
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.2s ease;
@@ -148,7 +158,7 @@ body {
 
 .eyebrow {
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -157,8 +167,8 @@ body {
 
 .section-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.45rem;
+  font-weight: 700;
   margin: 0 0 0.9rem;
   color: var(--ink);
 }
@@ -178,9 +188,9 @@ body {
 .field label,
 label.field-label {
   display: block;
-  font-weight: 500;
-  font-size: 0.92rem;
-  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
   margin-bottom: 0.4rem;
 }
 
@@ -192,7 +202,7 @@ input[type="date"] {
   padding: 0.75rem 0.9rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: rgba(0, 0, 0, 0.28);
   font: inherit;
   color: var(--ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -206,7 +216,7 @@ input::placeholder {
 textarea:focus,
 input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-a);
   box-shadow: 0 0 0 3px var(--accent-tint);
 }
 
@@ -226,19 +236,19 @@ button.primary {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
   color: var(--accent-ink);
   border: none;
   border-radius: var(--radius-sm);
   padding: 0.75rem 1.4rem;
   font-size: 0.98rem;
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
 }
 
 button.primary:hover:not(:disabled) {
-  background: var(--accent-dark);
+  filter: brightness(1.08);
   box-shadow: var(--shadow-lift);
   transform: translateY(-1px);
 }
@@ -249,7 +259,7 @@ button.primary:active:not(:disabled) {
 }
 
 button.primary:disabled {
-  opacity: 0.72;
+  opacity: 0.65;
   cursor: default;
   transform: none;
   box-shadow: none;
@@ -262,12 +272,12 @@ button.ghost {
   border-radius: var(--radius-sm);
   padding: 0.6rem 1.1rem;
   font-size: 0.92rem;
-  font-weight: 500;
+  font-weight: 600;
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
 }
 
 button.ghost:hover:not(:disabled) {
-  border-color: var(--ink-faint);
+  border-color: var(--accent-a);
   background: var(--surface-raised);
 }
 
@@ -285,7 +295,7 @@ button.link {
   border: none;
   color: var(--ink-soft);
   font-size: 0.92rem;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: transparent;
@@ -294,7 +304,7 @@ button.link {
 }
 
 button.link:hover {
-  color: var(--accent-dark);
+  color: #5eead4;
   text-decoration-color: currentColor;
 }
 
@@ -352,22 +362,24 @@ button.link.is-busy::after {
   padding: 0.9rem 1.1rem;
   border-radius: var(--radius-sm);
   margin-bottom: 1.25rem;
-  background: var(--surface-raised);
-  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  border-left: 3px solid var(--accent-a);
   box-shadow: var(--shadow-sm);
   animation: slideDown 0.28s ease both;
   line-height: 1.5;
+  color: var(--ink);
 }
 
 .banner.error {
   background: var(--error-bg);
-  border-left-color: var(--error-ink);
+  border-left-color: var(--error-border);
   color: var(--error-ink);
 }
 
 .banner.warning {
   background: var(--warning-bg);
-  border-left-color: #b8862f;
+  border-left-color: var(--warning-border);
   color: var(--warning-ink);
 }
 
@@ -409,8 +421,8 @@ button.link.is-busy::after {
 }
 
 .carousel-arrow:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent-dark);
+  border-color: var(--accent-a);
+  color: #5eead4;
 }
 
 .carousel-arrow:active:not(:disabled) {
@@ -425,7 +437,9 @@ button.link.is-busy::after {
 .carousel-card {
   flex: 1;
   min-width: 0;
-  background: var(--surface-raised);
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   padding: 1.5rem;
@@ -462,8 +476,8 @@ button.link.is-busy::after {
 
 .carousel-card .rationale {
   font-family: var(--font-display);
-  font-size: 1.12rem;
-  font-style: italic;
+  font-size: 1.08rem;
+  font-weight: 600;
   color: var(--ink);
   margin: 0 0 0.75rem;
   line-height: 1.45;
@@ -477,7 +491,7 @@ button.link.is-busy::after {
 
 .carousel-card .fit-note strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .carousel-card button.primary {
@@ -501,7 +515,7 @@ button.link.is-busy::after {
 }
 
 .dot.active {
-  background: var(--accent);
+  background: var(--accent-a);
   transform: scale(1.35);
 }
 
@@ -536,8 +550,8 @@ button.link.is-busy::after {
 .history-scenario {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
   color: var(--ink);
   margin-bottom: 0.25rem;
 }
@@ -567,8 +581,8 @@ button.link.is-busy::after {
 
 .confirmation p {
   font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-style: italic;
+  font-size: 1.2rem;
+  font-weight: 600;
   color: var(--ink);
   max-width: 30rem;
 }
@@ -577,7 +591,7 @@ button.link.is-busy::after {
 
 @media (max-width: 520px) {
   .brand h1 {
-    font-size: 1.9rem;
+    font-size: 1.85rem;
   }
 
   .carousel {
