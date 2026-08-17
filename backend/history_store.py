@@ -15,6 +15,20 @@ def append_history(path: Path, entry: dict) -> None:
     path.write_text(json.dumps(history, indent=2))
 
 
+def set_favorite(path: Path, entry_id: str, favorite: bool) -> dict | None:
+    """Sets the favorite flag on the history entry with the given id.
+
+    Returns the updated entry, or None if no entry with that id exists.
+    """
+    history = load_history(path)
+    for entry in history:
+        if entry.get("id") == entry_id:
+            entry["favorite"] = favorite
+            path.write_text(json.dumps(history, indent=2))
+            return entry
+    return None
+
+
 def recent_history_summary(history: list[dict], limit: int = 15) -> str:
     if not history:
         return "(no past choices yet)"

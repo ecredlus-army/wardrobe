@@ -296,7 +296,7 @@ async function submitOutfitsRequest(qna, extra = { needs_weather: false }, token
     body: JSON.stringify({ scenario: state.scenario, qna, ...extra }),
   });
   if (!isCurrent(token)) return;
-  state.outfitsResult = { ...result, qna };
+  state.outfitsResult = { weather: result.weather, options: result.options, packingList: result.packing_list, qna };
   state.carouselIndex = 0;
   renderCarousel();
 }
@@ -376,9 +376,31 @@ function buildCarouselCard(option) {
   return card;
 }
 
+function renderPackingList(packingList) {
+  if (!packingList || packingList.length === 0) return null;
+  const section = document.createElement("div");
+  section.className = "packing-list";
+  const heading = document.createElement("p");
+  heading.className = "eyebrow";
+  heading.textContent = "Don't forget to pack";
+  const list = document.createElement("ul");
+  packingList.forEach((text) => {
+    const li = document.createElement("li");
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.onchange = () => li.classList.toggle("checked", checkbox.checked);
+    label.append(checkbox, document.createTextNode(text));
+    li.appendChild(label);
+    list.appendChild(li);
+  });
+  section.append(heading, list);
+  return section;
+}
+
 function renderCarousel() {
   app.innerHTML = "";
-  const { weather, options, qna } = state.outfitsResult;
+  const { weather, options, qna, packingList } = state.outfitsResult;
 
   const weatherBanner = renderWeatherBanner(weather);
   if (weatherBanner) app.appendChild(weatherBanner);
@@ -405,7 +427,7 @@ function renderCarousel() {
     const token = beginRender();
     setBusy(chooseButton, "Saving…");
     try {
-      await selectOption(options[state.carouselIndex].id, qna, weather, options, undefined, token);
+      await selectOption(options[state.carouselIndex].id, qna, weather, options, packingList, undefined, token);
     } finally {
       clearBusy(chooseButton);
     }
@@ -434,10 +456,14 @@ function renderCarousel() {
   const noneButton = document.createElement("button");
   noneButton.className = "link reject-link";
   noneButton.textContent = "None of these fit";
-  noneButton.onclick = () => renderRejectForm(qna, weather, options);
+  noneButton.onclick = () => renderRejectForm(qna, weather, options, packingList);
   wrap.appendChild(noneButton);
 
   app.appendChild(wrap);
+
+  const packingSection = renderPackingList(packingList);
+  if (packingSection) app.appendChild(packingSection);
+
   animateIn();
 }
 
@@ -460,7 +486,7 @@ function moveCarousel(delta) {
   }
 }
 
-function renderRejectForm(qna, weather, options) {
+function renderRejectForm(qna, weather, options, packingList) {
   app.innerHTML = "";
 
   const heading = document.createElement("h2");
@@ -484,7 +510,7 @@ function renderRejectForm(qna, weather, options) {
     const token = beginRender();
     setBusy(button, "Saving…");
     try {
-      await selectOption(null, qna, weather, options, textarea.value, token);
+      await selectOption(null, qna, weather, options, packingList, textarea.value, token);
     } finally {
       clearBusy(button);
     }
@@ -495,9 +521,9 @@ function renderRejectForm(qna, weather, options) {
   animateIn();
 }
 
-async function selectOption(selectedOptionId, qna, weather, options, note, token = beginRender()) {
+async function selectOption(selectedOptionId, qna, weather, options, packingList, note, token = beginRender()) {
   try {
-    await fetchJSON("/api/select", {
+    const result = await fetchJSON("/api/select", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -505,40 +531,86 @@ async function selectOption(selectedOptionId, qna, weather, options, note, token
         qna,
         weather,
         options,
+        packing_list: packingList || [],
         selected_option_id: selectedOptionId,
         note: note || null,
       }),
     });
     if (!isCurrent(token)) return;
-    app.innerHTML = "";
-    const wrapper = document.createElement("div");
-    wrapper.className = "confirmation";
-    const confirmation = document.createElement("p");
-    confirmation.textContent = "Saved. Ready for another scenario whenever you are.";
-    const button = document.createElement("button");
-    button.className = "primary";
-    button.textContent = "Plan another outfit";
-    button.onclick = renderPlanScreen;
-    wrapper.append(confirmation, button);
-    app.appendChild(wrapper);
-    animateIn();
+    renderSelectConfirmation(result.entry);
   } catch (error) {
     if (!isCurrent(token)) return;
     renderError(error.message);
   }
 }
 
-async function renderHistoryScreen() {
+function renderSelectConfirmation(entry) {
+  app.innerHTML = "";
+  const wrapper = document.createElement("div");
+  wrapper.className = "confirmation";
+  const confirmation = document.createElement("p");
+  confirmation.textContent = "Saved. Ready for another scenario whenever you are.";
+  wrapper.appendChild(confirmation);
+
+  if (entry && entry.selected_option_id !== null && entry.selected_option_id !== undefined) {
+    const favoriteButton = document.createElement("button");
+    favoriteButton.className = "ghost";
+    favoriteButton.textContent = "☆ Save as favorite";
+    favoriteButton.onclick = async () => {
+      setBusy(favoriteButton, "Saving…");
+      try {
+        await fetchJSON(`/api/history/${entry.id}/favorite`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ favorite: true }),
+        });
+        favoriteButton.textContent = "★ Saved to favorites";
+        favoriteButton.disabled = true;
+        favoriteButton.classList.remove("is-busy");
+      } catch (error) {
+        clearBusy(favoriteButton);
+      }
+    };
+    wrapper.appendChild(favoriteButton);
+  }
+
+  const button = document.createElement("button");
+  button.className = "primary";
+  button.textContent = "Plan another outfit";
+  button.onclick = renderPlanScreen;
+  wrapper.appendChild(button);
+
+  app.appendChild(wrapper);
+  animateIn();
+}
+
+async function renderHistoryScreen(showFavoritesOnly = false) {
   const token = beginRender();
   setActiveNav(navHistory);
   app.innerHTML = "";
   try {
-    const entries = await fetchJSON("/api/history");
+    const entries = await fetchJSON(showFavoritesOnly ? "/api/favorites" : "/api/history");
     if (!isCurrent(token)) return;
+
+    const toggle = document.createElement("div");
+    toggle.className = "segmented";
+    const allButton = document.createElement("button");
+    allButton.className = "segment" + (showFavoritesOnly ? "" : " active");
+    allButton.textContent = "All";
+    allButton.onclick = () => renderHistoryScreen(false);
+    const favButton = document.createElement("button");
+    favButton.className = "segment" + (showFavoritesOnly ? " active" : "");
+    favButton.textContent = "Favorites";
+    favButton.onclick = () => renderHistoryScreen(true);
+    toggle.append(allButton, favButton);
+    app.appendChild(toggle);
+
     if (entries.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = "No history yet — plan your first outfit to start building it.";
+      empty.textContent = showFavoritesOnly
+        ? "No favorites yet — star an outfit from your history to save it here."
+        : "No history yet — plan your first outfit to start building it.";
       app.appendChild(empty);
       animateIn();
       return;
@@ -550,9 +622,40 @@ async function renderHistoryScreen() {
       row.className = "history-entry";
       const chosen = (entry.options || []).find((o) => o.id === entry.selected_option_id);
 
+      const topLine = document.createElement("div");
+      topLine.className = "history-top-line";
       const scenarioLine = document.createElement("span");
       scenarioLine.className = "history-scenario";
       scenarioLine.textContent = entry.scenario;
+      topLine.appendChild(scenarioLine);
+
+      if (entry.id) {
+        const starButton = document.createElement("button");
+        starButton.className = "star-toggle";
+        starButton.textContent = entry.favorite ? "★" : "☆";
+        starButton.setAttribute("aria-label", entry.favorite ? "Remove from favorites" : "Add to favorites");
+        starButton.onclick = async () => {
+          const nextFavorite = !entry.favorite;
+          starButton.disabled = true;
+          try {
+            await fetchJSON(`/api/history/${entry.id}/favorite`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ favorite: nextFavorite }),
+            });
+            entry.favorite = nextFavorite;
+            if (showFavoritesOnly && !nextFavorite) {
+              renderHistoryScreen(true);
+            } else {
+              starButton.textContent = nextFavorite ? "★" : "☆";
+              starButton.disabled = false;
+            }
+          } catch (error) {
+            starButton.disabled = false;
+          }
+        };
+        topLine.appendChild(starButton);
+      }
 
       const meta = document.createElement("span");
       meta.className = "history-meta";
@@ -566,7 +669,7 @@ async function renderHistoryScreen() {
       result.className = "history-result";
       result.textContent = resultText;
 
-      row.append(scenarioLine, meta, result);
+      row.append(topLine, meta, result);
       list.appendChild(row);
     });
     app.appendChild(list);
@@ -692,6 +795,6 @@ function renderWardrobeItemDetail(item) {
 
 navPlan.onclick = renderPlanScreen;
 navWardrobe.onclick = renderWardrobeScreen;
-navHistory.onclick = renderHistoryScreen;
+navHistory.onclick = () => renderHistoryScreen(false);
 
 renderPlanScreen();

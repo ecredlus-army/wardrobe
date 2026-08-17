@@ -60,13 +60,28 @@ def build_questions_prompt(scenario: str, wardrobe_summary: str, history_summary
     )
 
 
-def build_outfits_prompt(scenario: str, qna: list[dict], weather: dict | None, wardrobe_items: list[dict], history_summary: str) -> str:
+def build_outfits_prompt(
+    scenario: str,
+    qna: list[dict],
+    weather: dict | None,
+    wardrobe_items: list[dict],
+    history_summary: str,
+    is_trip_like: bool = False,
+) -> str:
     qna_text = "\n".join(f"Q: {item['question']}\nA: {item['answer']}" for item in qna) or "(none)"
     weather_text = weather_module.summarize_for_prompt(weather) if weather else "(no weather data available)"
     items_text = "\n".join(
         f"id={item['id']} | {item['category']} | {item.get('color') or 'unknown color'} | "
         f"{item.get('brand') or 'unknown brand'} | {item.get('fit_notes') or ''}"
         for item in wardrobe_items
+    )
+    packing_instruction = (
+        "This is a trip: also return a packing_list array of items to bring beyond the outfits "
+        "themselves -- toiletries, chargers, documents, extra layers, accessories -- tailored to the "
+        "scenario, dates, and weather above. If the wardrobe has no cataloged item for something the "
+        "trip needs (e.g. a coat, sneakers), that gap belongs here as a packing_list entry too."
+        if is_trip_like
+        else "This is not a trip: return an empty packing_list array."
     )
     return (
         "You are a personal styling assistant. Suggest outfits using ONLY the real wardrobe items listed "
@@ -80,7 +95,8 @@ def build_outfits_prompt(scenario: str, qna: list[dict], weather: dict | None, w
         f"Recent past choices (most recent last):\n{history_summary}\n\n"
         "Return exactly 3 distinct outfit options. For each, list the wardrobe item ids used, any "
         "generic items as short text, a one-sentence rationale, how it suits the weather (or null if no "
-        "weather data), and how it suits the occasion."
+        "weather data), and how it suits the occasion.\n\n"
+        f"{packing_instruction}"
     )
 
 
@@ -91,8 +107,15 @@ def ask_questions(scenario: str, wardrobe_items: list[dict], history: list[dict]
     return call_claude(prompt, schemas.QUESTIONS_SCHEMA)
 
 
-def ask_outfits(scenario: str, qna: list[dict], weather: dict | None, wardrobe_items: list[dict], history: list[dict]) -> dict:
+def ask_outfits(
+    scenario: str,
+    qna: list[dict],
+    weather: dict | None,
+    wardrobe_items: list[dict],
+    history: list[dict],
+    is_trip_like: bool = False,
+) -> dict:
     prompt = build_outfits_prompt(
-        scenario, qna, weather, wardrobe_items, history_store.recent_history_summary(history)
+        scenario, qna, weather, wardrobe_items, history_store.recent_history_summary(history), is_trip_like
     )
     return call_claude(prompt, schemas.OUTFITS_SCHEMA)

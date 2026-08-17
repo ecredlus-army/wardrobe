@@ -51,13 +51,14 @@ def test_post_questions_returns_502_on_claude_failure(tmp_path, monkeypatch):
     assert response.status_code == 502
 
 
-def _three_options(prefix="r"):
+def _three_options(prefix="r", packing_list=None):
     return {
         "options": [
             {"id": 1, "items": [1], "generic_items": [], "rationale": f"{prefix}1", "weather_fit": None, "occasion_fit": "o1"},
             {"id": 2, "items": [1], "generic_items": [], "rationale": f"{prefix}2", "weather_fit": None, "occasion_fit": "o2"},
             {"id": 3, "items": [1], "generic_items": [], "rationale": f"{prefix}3", "weather_fit": None, "occasion_fit": "o3"},
-        ]
+        ],
+        "packing_list": packing_list or [],
     }
 
 
@@ -68,9 +69,10 @@ def test_post_outfits_resolves_weather_from_location_when_trip_like(tmp_path, mo
     )
     captured = {}
 
-    def fake_ask_outfits(scenario, qna, weather_payload, items, history):
+    def fake_ask_outfits(scenario, qna, weather_payload, items, history, is_trip_like=False):
         captured["weather_payload"] = weather_payload
-        return _three_options()
+        captured["is_trip_like"] = is_trip_like
+        return _three_options(packing_list=["Toothbrush", "Phone charger"])
 
     monkeypatch.setattr(claude_client, "ask_outfits", fake_ask_outfits)
     client = TestClient(_make_app(tmp_path))
@@ -90,7 +92,9 @@ def test_post_outfits_resolves_weather_from_location_when_trip_like(tmp_path, mo
     assert response.status_code == 200
     assert response.json()["weather"] == {"kind": "forecast", "days": []}
     assert len(response.json()["options"]) == 3
+    assert response.json()["packing_list"] == ["Toothbrush", "Phone charger"]
     assert captured["weather_payload"] == {"kind": "forecast", "days": []}
+    assert captured["is_trip_like"] is True
 
 
 def test_post_outfits_degrades_to_error_payload_when_geocode_fails_for_trip(tmp_path, monkeypatch):
@@ -100,7 +104,7 @@ def test_post_outfits_degrades_to_error_payload_when_geocode_fails_for_trip(tmp_
     monkeypatch.setattr(weather, "geocode", raise_geocode_error)
     captured = {}
 
-    def fake_ask_outfits(scenario, qna, weather_payload, items, history):
+    def fake_ask_outfits(scenario, qna, weather_payload, items, history, is_trip_like=False):
         captured["weather_payload"] = weather_payload
         return _three_options()
 

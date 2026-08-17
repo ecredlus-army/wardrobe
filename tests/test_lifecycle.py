@@ -72,7 +72,8 @@ def _fake_subprocess_run(args, capture_output=True, text=True, timeout=120):
                     "weather_fit": None,
                     "occasion_fit": "casual day",
                 },
-            ]
+            ],
+            "packing_list": [],
         }
     else:
         payload = {"needs_weather": False, "location_prompt": None, "date_prompt": None, "questions": []}
@@ -110,7 +111,8 @@ def test_full_lifecycle_questions_to_outfits_to_select_to_history(tmp_path, monk
         },
     )
     assert select_response.status_code == 200
-    assert select_response.json() == {"ok": True}
+    assert select_response.json()["ok"] is True
+    entry_id = select_response.json()["entry"]["id"]
 
     history_response = client.get("/api/history")
     assert history_response.status_code == 200
@@ -118,3 +120,11 @@ def test_full_lifecycle_questions_to_outfits_to_select_to_history(tmp_path, monk
     assert len(history_body) == 1
     assert history_body[0]["scenario"] == "casual Tuesday at home"
     assert history_body[0]["selected_option_id"] == 2
+    assert history_body[0]["id"] == entry_id
+
+    # Prove favoriting actually persists and surfaces through /api/favorites --
+    # not just that /api/select stored something.
+    favorite_response = client.post(f"/api/history/{entry_id}/favorite", json={"favorite": True})
+    assert favorite_response.status_code == 200
+    favorites = client.get("/api/favorites").json()
+    assert [entry["id"] for entry in favorites] == [entry_id]

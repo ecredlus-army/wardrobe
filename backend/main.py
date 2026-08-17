@@ -1,3 +1,4 @@
+import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -35,8 +36,13 @@ class SelectRequest(BaseModel):
     qna: list[QnaItem] = []
     weather: dict | None = None
     options: list[dict]
+    packing_list: list[str] = []
     selected_option_id: int | None = None
     note: str | None = None
+
+
+class FavoriteRequest(BaseModel):
+    favorite: bool
 
 
 def create_app(base_dir: Path) -> FastAPI:
@@ -122,25 +128,45 @@ def create_app(base_dir: Path) -> FastAPI:
         # only a successful, error-free payload gets summarized into the prompt.
         weather_for_prompt = weather_payload if weather_payload and "error" not in weather_payload else None
         try:
-            result = claude_client.ask_outfits(req.scenario, qna, weather_for_prompt, items, history)
+            result = claude_client.ask_outfits(
+                req.scenario, qna, weather_for_prompt, items, history, is_trip_like=req.needs_weather
+            )
         except claude_client.ClaudeCLIError as error:
             raise HTTPException(status_code=502, detail=str(error))
 
         if len(result["options"]) != 3:
             raise HTTPException(status_code=502, detail="Claude did not return exactly 3 outfit options")
 
-        return {"weather": weather_payload, "options": result["options"]}
+        return {
+            "weather": weather_payload,
+            "options": result["options"],
+            "packing_list": result.get("packing_list", []),
+        }
 
     @app.post("/api/select")
     def post_select(req: SelectRequest):
         entry = req.model_dump()
+        entry["id"] = uuid.uuid4().hex[:12]
         entry["timestamp"] = datetime.now(timezone.utc).isoformat()
+        entry["favorite"] = False
         history_store.append_history(data_dir / "history.json", entry)
-        return {"ok": True}
+        return {"ok": True, "entry": entry}
 
     @app.get("/api/history")
     def get_history():
         return list(reversed(history_store.load_history(data_dir / "history.json")))
+
+    @app.post("/api/history/{entry_id}/favorite")
+    def post_history_favorite(entry_id: str, req: FavoriteRequest):
+        updated = history_store.set_favorite(data_dir / "history.json", entry_id, req.favorite)
+        if updated is None:
+            raise HTTPException(status_code=404, detail=f"No history entry with id '{entry_id}'")
+        return updated
+
+    @app.get("/api/favorites")
+    def get_favorites():
+        history = history_store.load_history(data_dir / "history.json")
+        return list(reversed([entry for entry in history if entry.get("favorite")]))
 
     # --- future tasks insert new @app.get/@app.post routes above this line ---
 

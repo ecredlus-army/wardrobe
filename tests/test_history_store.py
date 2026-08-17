@@ -1,4 +1,4 @@
-from backend.history_store import append_history, load_history, recent_history_summary
+from backend.history_store import append_history, load_history, recent_history_summary, set_favorite
 
 
 def test_load_history_returns_empty_list_when_missing(tmp_path):
@@ -43,3 +43,33 @@ def test_recent_history_summary_respects_limit():
 
     assert summary.count("Scenario:") == 3
     assert "'19'" in summary
+
+
+def test_set_favorite_updates_matching_entry_and_persists(tmp_path):
+    path = tmp_path / "history.json"
+    append_history(path, {"id": "a1", "scenario": "first"})
+    append_history(path, {"id": "b2", "scenario": "second"})
+
+    updated = set_favorite(path, "b2", True)
+
+    assert updated == {"id": "b2", "scenario": "second", "favorite": True}
+    assert load_history(path)[1]["favorite"] is True
+    assert "favorite" not in load_history(path)[0]
+
+
+def test_set_favorite_can_unset(tmp_path):
+    path = tmp_path / "history.json"
+    append_history(path, {"id": "a1", "scenario": "first"})
+    set_favorite(path, "a1", True)
+
+    updated = set_favorite(path, "a1", False)
+
+    assert updated["favorite"] is False
+    assert load_history(path)[0]["favorite"] is False
+
+
+def test_set_favorite_returns_none_when_id_not_found(tmp_path):
+    path = tmp_path / "history.json"
+    append_history(path, {"id": "a1", "scenario": "first"})
+
+    assert set_favorite(path, "does-not-exist", True) is None

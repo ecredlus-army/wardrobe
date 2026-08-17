@@ -533,6 +533,95 @@ button.link.is-busy::after {
   border-top: 1px solid var(--border);
 }
 
+/* ---------- Packing list ---------- */
+
+.packing-list {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.packing-list ul {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.packing-list li label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.packing-list li input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent-a);
+}
+
+.packing-list li.checked label {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+}
+
+/* ---------- Favorites / segmented toggle ---------- */
+
+.segmented {
+  display: inline-flex;
+  gap: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.segment {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.segment.active {
+  background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+  color: var(--accent-ink);
+}
+
+.history-top-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.star-toggle {
+  background: none;
+  border: none;
+  color: var(--accent-a);
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.2rem;
+  transition: transform 0.12s ease;
+}
+
+.star-toggle:hover:not(:disabled) {
+  transform: scale(1.15);
+}
+
+.star-toggle:disabled {
+  opacity: 0.5;
+}
+
 /* ---------- Wardrobe browser ---------- */
 
 .wardrobe-section {

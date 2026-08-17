@@ -28,7 +28,11 @@ OUTFITS_SCHEMA = {
                 },
                 "required": ["id", "items", "generic_items", "rationale", "weather_fit", "occasion_fit"],
             },
-        }
+        },
+        "packing_list": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
     },
-    "required": ["options"],
+    "required": ["options", "packing_list"],
 }

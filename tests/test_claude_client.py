@@ -102,7 +102,7 @@ def test_ask_outfits_builds_prompt_and_delegates_to_call_claude(monkeypatch):
     def fake_call_claude(prompt, schema, timeout=120):
         captured["prompt"] = prompt
         captured["schema"] = schema
-        return {"options": []}
+        return {"options": [], "packing_list": []}
 
     monkeypatch.setattr(claude_client, "call_claude", fake_call_claude)
 
@@ -110,18 +110,33 @@ def test_ask_outfits_builds_prompt_and_delegates_to_call_claude(monkeypatch):
     qna = [{"question": "Where?", "answer": "Austin"}]
     weather = {"kind": "forecast", "days": []}
 
-    result = claude_client.ask_outfits("business trip", qna, weather, items, [])
+    result = claude_client.ask_outfits("business trip", qna, weather, items, [], is_trip_like=True)
 
-    assert result == {"options": []}
+    assert result == {"options": [], "packing_list": []}
     assert "business trip" in captured["prompt"]
     assert "Austin" in captured["prompt"]
     assert "id=1" in captured["prompt"]
+    assert "packing_list array of items to bring" in captured["prompt"]
     assert captured["schema"] is claude_client.schemas.OUTFITS_SCHEMA
 
 
 def test_ask_outfits_handles_missing_weather(monkeypatch):
-    monkeypatch.setattr(claude_client, "call_claude", lambda prompt, schema, timeout=120: {"options": []})
+    monkeypatch.setattr(claude_client, "call_claude", lambda prompt, schema, timeout=120: {"options": [], "packing_list": []})
 
     result = claude_client.ask_outfits("casual day", [], None, [], [])
 
-    assert result == {"options": []}
+    assert result == {"options": [], "packing_list": []}
+
+
+def test_ask_outfits_defaults_to_not_trip_like_and_asks_for_empty_packing_list(monkeypatch):
+    captured = {}
+
+    def fake_call_claude(prompt, schema, timeout=120):
+        captured["prompt"] = prompt
+        return {"options": [], "packing_list": []}
+
+    monkeypatch.setattr(claude_client, "call_claude", fake_call_claude)
+
+    claude_client.ask_outfits("casual Tuesday", [], None, [], [])
+
+    assert "return an empty packing_list array" in captured["prompt"]
