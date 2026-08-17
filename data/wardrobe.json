@@ -1,0 +1,551 @@
+[
+  {
+    "id": 1,
+    "category": "Blazer",
+    "brand": "Ann Taylor",
+    "color": "Forest green",
+    "closure": "Single button, collarless (no lapel)",
+    "pockets": "2 flap pockets",
+    "lining": "Fully lined, navy",
+    "size": null,
+    "fabric": "66% Polyester / 28% Rayon / 6% Spandex (shell); 100% Polyester (lining)",
+    "style_code": null,
+    "season_code": null,
+    "fit_notes": "Fitted, hits at hip",
+    "flags": "Size not visible on tag photo",
+    "images": {
+      "hang": "images/item01_hang.jpg",
+      "tag": "images/item01_tag.jpg",
+      "worn": "images/item01_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1638.heic",
+      "tag": "original/IMG_1639.heic",
+      "worn": "original/IMG_1640.heic"
+    }
+  },
+  {
+    "id": 2,
+    "category": "Blazer",
+    "brand": null,
+    "color": "Heather gray",
+    "closure": "Single button, notched lapel",
+    "pockets": "2 welt pockets",
+    "lining": "Unlined/self-lined",
+    "size": null,
+    "fabric": "100% Polyester (dry clean only)",
+    "style_code": null,
+    "season_code": null,
+    "fit_notes": "Cropped length, fitted",
+    "flags": "Brand not visible on tag or hang photo",
+    "images": {
+      "hang": "images/item02_hang.jpg",
+      "tag": "images/item02_tag.jpg",
+      "worn": "images/item02_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1641.heic",
+      "tag": "original/IMG_1642.heic",
+      "worn": "original/IMG_1643.heic"
+    }
+  },
+  {
+    "id": 3,
+    "category": "Blazer",
+    "brand": "Likely Gap (\"Imported by Gap\" on care tag)",
+    "color": "Camel/tan",
+    "closure": "Single button, notched lapel",
+    "pockets": "2 welt pockets",
+    "lining": "Fully lined",
+    "size": "4 (42, 86-89cm)",
+    "fabric": "64% Polyester / 31% Rayon-Viscose / 5% Spandex (shell); poly/spandex linings",
+    "style_code": "RN 54023",
+    "season_code": null,
+    "fit_notes": "Fitted, hits at hip",
+    "flags": null,
+    "images": {
+      "hang": "images/item03_hang.jpg",
+      "tag": "images/item03_tag.jpg",
+      "worn": "images/item03_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1644.heic",
+      "tag": "original/IMG_1645.heic",
+      "worn": "original/IMG_1646.heic"
+    }
+  },
+  {
+    "id": 4,
+    "category": "Blazer",
+    "brand": "J.Crew",
+    "color": "Camel/tan",
+    "closure": "Two button, notched lapel",
+    "pockets": "2 welt pockets",
+    "lining": "Blue/white stripe lining",
+    "size": null,
+    "fabric": null,
+    "style_code": "AZ565",
+    "season_code": "HO23",
+    "fit_notes": "Fitted, hits at hip",
+    "flags": "Size and fabric content not captured (tag angle showed only style code)",
+    "images": {
+      "hang": "images/item04_hang.jpg",
+      "tag": "images/item04_tag.jpg",
+      "worn": "images/item04_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1647.heic",
+      "tag": "original/IMG_1648.heic",
+      "worn": "original/IMG_1649.heic"
+    }
+  },
+  {
+    "id": 5,
+    "category": "Blazer",
+    "brand": "Likely Ann Taylor (RN#77379 match)",
+    "color": "Berry/magenta",
+    "closure": "Single button, notched lapel",
+    "pockets": "1 chest welt + 2 flap pockets",
+    "lining": "Fully lined, tonal",
+    "size": null,
+    "fabric": null,
+    "style_code": "S/366602-00, LNL BERRY BRUS",
+    "season_code": "FA18",
+    "fit_notes": "True to body, hem at hip",
+    "flags": "Brand inferred (not directly visible); fabric/size not captured",
+    "images": {
+      "hang": "images/item05_hang.jpg",
+      "tag": "images/item05_tag.jpg",
+      "worn": "images/item05_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1650.heic",
+      "tag": "original/IMG_1651.heic",
+      "worn": "original/IMG_1652.heic"
+    }
+  },
+  {
+    "id": 6,
+    "category": "Blazer",
+    "brand": "Banana Republic",
+    "color": "Black",
+    "closure": "Single button, stand collar (no lapel), \"Unstructured\" fit",
+    "pockets": "2 welt pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": "S/366585-00, UNSTRUCTURED",
+    "season_code": "FALL18",
+    "fit_notes": "Relaxed, unstructured shoulder",
+    "flags": "Size and fabric content not captured",
+    "images": {
+      "hang": "images/item06_hang.jpg",
+      "tag": "images/item06_tag.jpg",
+      "worn": "images/item06_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1653.heic",
+      "tag": "original/IMG_1654.heic",
+      "worn": "original/IMG_1655.heic"
+    }
+  },
+  {
+    "id": 7,
+    "category": "Blazer",
+    "brand": "Ann Taylor",
+    "color": "Navy",
+    "closure": "Two button, notched lapel",
+    "pockets": "2 welt pockets",
+    "lining": "Fully lined, navy satin",
+    "size": null,
+    "fabric": null,
+    "style_code": "ID8399A",
+    "season_code": null,
+    "fit_notes": "Fitted, hits at hip",
+    "flags": "Size and fabric content not captured (tag photo showed only lot code)",
+    "images": {
+      "hang": "images/item07_hang.jpg",
+      "tag": "images/item07_tag.jpg",
+      "worn": "images/item07_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1656.heic",
+      "tag": "original/IMG_1657.heic",
+      "worn": "original/IMG_1658.heic"
+    }
+  },
+  {
+    "id": 8,
+    "category": "Pants (cropped)",
+    "brand": "Likely Banana Republic",
+    "color": "Navy w/ red windowpane check",
+    "closure": "Zip fly, button",
+    "pockets": "Front slant pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": "~52% Cotton / 33% Viscose / 10% Polyester / 5% Elastane",
+    "style_code": "S/493069-00",
+    "season_code": "FALL19",
+    "fit_notes": "Cropped, tapered leg",
+    "flags": "Brand inferred; size not captured",
+    "images": {
+      "hang": "images/item08_hang.jpg",
+      "tag": "images/item08_tag.jpg",
+      "worn": "images/item08_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1659.heic",
+      "tag": "original/IMG_1660.heic",
+      "worn": "original/IMG_1661.heic"
+    }
+  },
+  {
+    "id": 9,
+    "category": "Pants (cropped)",
+    "brand": "Likely Banana Republic",
+    "color": "Black & white houndstooth",
+    "closure": "Zip fly, button",
+    "pockets": "Front slant pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": "Cotton/Viscose/Elastane blend (exact % not legible)",
+    "style_code": "S/366797-00",
+    "season_code": "FALL18",
+    "fit_notes": "Cropped, tapered leg",
+    "flags": "Brand inferred; exact fabric % blurry",
+    "images": {
+      "hang": "images/item09_hang.jpg",
+      "tag": "images/item09_tag.jpg",
+      "worn": "images/item09_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1662.heic",
+      "tag": "original/IMG_1663.heic",
+      "worn": "original/IMG_1664.heic"
+    }
+  },
+  {
+    "id": 10,
+    "category": "Pants",
+    "brand": "Target (house brand)",
+    "color": "Navy",
+    "closure": "Zip fly, button",
+    "pockets": "Front + back pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": "~44% Cotton / 31% Lyocell / 3% Spandex (partial read)",
+    "style_code": "F00330545",
+    "season_code": null,
+    "fit_notes": "Tapered, cropped",
+    "flags": "Fabric % partially legible only",
+    "images": {
+      "hang": "images/item10_hang.jpg",
+      "tag": "images/item10_tag.jpg",
+      "worn": "images/item10_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1665.heic",
+      "tag": "original/IMG_1666.heic",
+      "worn": "original/IMG_1667.heic"
+    }
+  },
+  {
+    "id": 11,
+    "category": "Pants",
+    "brand": "Ann Taylor",
+    "color": "Gray plaid/windowpane",
+    "closure": "Zip fly, button",
+    "pockets": "Front slant pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": "71% Rayon / 25% Nylon / 4% Spandex",
+    "style_code": "ID#70049",
+    "season_code": null,
+    "fit_notes": "Straight leg, full length",
+    "flags": null,
+    "images": {
+      "hang": "images/item11_hang.jpg",
+      "tag": "images/item11_tag.jpg",
+      "worn": "images/item11_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1668.heic",
+      "tag": "original/IMG_1669.heic",
+      "worn": "original/IMG_1671.heic"
+    }
+  },
+  {
+    "id": 12,
+    "category": "Pants",
+    "brand": "Banana Republic",
+    "color": "Black",
+    "closure": "Zip fly, button",
+    "pockets": "Front slant + back pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": "Viscose/Polyamide/Spandex blend (exact % cut off)",
+    "style_code": "S/798019-01",
+    "season_code": "SU18",
+    "fit_notes": "Cropped, tapered",
+    "flags": "Fabric % partially cut off in tag photo",
+    "images": {
+      "hang": "images/item12_hang.jpg",
+      "tag": "images/item12_tag.jpg",
+      "worn": "images/item12_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1672.heic",
+      "tag": "original/IMG_1673.heic",
+      "worn": "original/IMG_1674.heic"
+    }
+  },
+  {
+    "id": 13,
+    "category": "Pants",
+    "brand": "Banana Republic",
+    "color": "Navy plaid",
+    "closure": "Zip fly, button",
+    "pockets": "Front slant pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": "S/396262-00",
+    "season_code": "HOL18",
+    "fit_notes": "Straight leg, full length",
+    "flags": "Fabric content not captured (blocked by hand in photo)",
+    "images": {
+      "hang": "images/item13_hang.jpg",
+      "tag": "images/item13_tag.jpg",
+      "worn": "images/item13_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1675.heic",
+      "tag": "original/IMG_1676.heic",
+      "worn": "original/IMG_1677.heic"
+    }
+  },
+  {
+    "id": 14,
+    "category": "Pants",
+    "brand": "Banana Republic",
+    "color": "Navy",
+    "closure": "Zip fly, button",
+    "pockets": "Front slant pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": "S/493050-05",
+    "season_code": "FALL19",
+    "fit_notes": "Cropped, tapered",
+    "flags": "Fabric content not captured (blocked by hand in photo)",
+    "images": {
+      "hang": "images/item14_hang.jpg",
+      "tag": "images/item14_tag.jpg",
+      "worn": "images/item14_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1678.heic",
+      "tag": "original/IMG_1679.heic",
+      "worn": "original/IMG_1680.heic"
+    }
+  },
+  {
+    "id": 15,
+    "category": "Pants",
+    "brand": null,
+    "color": "Gray plaid w/ pink windowpane",
+    "closure": "Zip fly, button",
+    "pockets": "Front slant pockets",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": "s/587557",
+    "season_code": "SP22",
+    "fit_notes": "Cropped, tapered",
+    "flags": "Brand and fabric content not visible in either photo",
+    "images": {
+      "hang": "images/item15_hang.jpg",
+      "tag": "images/item15_tag.jpg",
+      "worn": "images/item15_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1681.heic",
+      "tag": "original/IMG_1682.heic",
+      "worn": "original/IMG_1683.heic"
+    }
+  },
+  {
+    "id": 16,
+    "category": "Blouse",
+    "brand": "LOFT",
+    "color": "Black w/ pink floral print",
+    "closure": "Button placket, tie/ruffle neck",
+    "pockets": "None",
+    "lining": "Sheer/unlined chiffon-like",
+    "size": null,
+    "fabric": null,
+    "style_code": "S/597109",
+    "season_code": "FA22",
+    "fit_notes": "Relaxed fit, elastic cuffs",
+    "flags": "Fabric content not captured (tag photo showed only style code)",
+    "images": {
+      "hang": "images/item16_hang.jpg",
+      "tag": "images/item16_tag.jpg",
+      "worn": "images/item16_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1684.heic",
+      "tag": "original/IMG_1685.heic",
+      "worn": "original/IMG_1686.heic"
+    }
+  },
+  {
+    "id": 17,
+    "category": "Blouse",
+    "brand": "Likely Ann Taylor/LOFT (RN#77379 match)",
+    "color": "Blush/champagne",
+    "closure": "Pullover, round neck",
+    "pockets": "None",
+    "lining": "N/A",
+    "size": null,
+    "fabric": "95% Rayon / 5% Spandex (knit); 100% Polyester (woven layer)",
+    "style_code": "ID#70068",
+    "season_code": null,
+    "fit_notes": "Relaxed, dropped shoulder",
+    "flags": "Brand inferred (not directly visible)",
+    "images": {
+      "hang": "images/item17_hang.jpg",
+      "tag": "images/item17_tag.jpg",
+      "worn": "images/item17_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1687.heic",
+      "tag": "original/IMG_1688.heic",
+      "worn": "original/IMG_1689.heic"
+    }
+  },
+  {
+    "id": 18,
+    "category": "Blouse",
+    "brand": "Ann Taylor",
+    "color": "Cream w/ tan fern/leaf print",
+    "closure": "Button front, banded collar",
+    "pockets": "None",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": null,
+    "season_code": null,
+    "fit_notes": "Relaxed, curved hem",
+    "flags": "NEEDS RESHOOT: no tag photo captured for this item (only hang + worn taken)",
+    "images": {
+      "hang": "images/item18_hang.jpg",
+      "tag": null,
+      "worn": "images/item18_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1690.heic",
+      "worn": "original/IMG_1691.heic"
+    }
+  },
+  {
+    "id": 19,
+    "category": "T-shirt",
+    "brand": null,
+    "color": "White w/ navy stripes",
+    "closure": "Pullover, crew neck",
+    "pockets": "None",
+    "lining": "N/A",
+    "size": null,
+    "fabric": null,
+    "style_code": "CG780",
+    "season_code": "SU26",
+    "fit_notes": "Classic tee fit",
+    "flags": "Brand and fabric content not visible in tag photo",
+    "images": {
+      "hang": "images/item19_hang.jpg",
+      "tag": "images/item19_tag.jpg",
+      "worn": "images/item19_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1692.heic",
+      "tag": "original/IMG_1693.heic",
+      "worn": "original/IMG_1694.heic"
+    }
+  },
+  {
+    "id": 20,
+    "category": "Blouse",
+    "brand": "Banana Republic",
+    "color": "Black",
+    "closure": "Button front, notch collar",
+    "pockets": "1 chest patch pocket",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": "S/850585-01",
+    "season_code": "HOL21",
+    "fit_notes": "Relaxed, curved hem",
+    "flags": "Fabric content not captured (tag photo showed only care symbols)",
+    "images": {
+      "hang": "images/item20_hang.jpg",
+      "tag": "images/item20_tag.jpg",
+      "worn": "images/item20_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1695.heic",
+      "tag": "original/IMG_1696.heic",
+      "worn": "original/IMG_1697.heic"
+    }
+  },
+  {
+    "id": 21,
+    "category": "Blouse",
+    "brand": "Likely Ann Taylor/LOFT (RN#77379 match)",
+    "color": "Blush pink w/ floral/botanical print",
+    "closure": "Button placket, V-neck",
+    "pockets": "None",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": "70107",
+    "season_code": null,
+    "fit_notes": "Relaxed, gathered shoulders",
+    "flags": "Brand inferred; fabric content not captured",
+    "images": {
+      "hang": "images/item21_hang.jpg",
+      "tag": "images/item21_tag.jpg",
+      "worn": "images/item21_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1698.heic",
+      "tag": "original/IMG_1699.heic",
+      "worn": "original/IMG_1700.heic"
+    }
+  },
+  {
+    "id": 22,
+    "category": "Top",
+    "brand": "Likely Ann Taylor/LOFT (RN#77379 match)",
+    "color": "Plum/eggplant",
+    "closure": "Pullover, round neck",
+    "pockets": "None",
+    "lining": "Unlined",
+    "size": null,
+    "fabric": null,
+    "style_code": "70291",
+    "season_code": null,
+    "fit_notes": "Relaxed, dolman-style sleeves, curved hem",
+    "flags": "Brand inferred; fabric content not captured",
+    "images": {
+      "hang": "images/item22_hang.jpg",
+      "tag": "images/item22_tag.jpg",
+      "worn": "images/item22_worn.jpg"
+    },
+    "original_files": {
+      "hang": "original/IMG_1701.heic",
+      "tag": "original/IMG_1702.heic",
+      "worn": "original/IMG_1703.heic"
+    }
+  }
+]
