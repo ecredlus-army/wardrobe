@@ -40,6 +40,21 @@ def test_call_claude_retries_once_then_succeeds(monkeypatch):
     assert calls["count"] == 2
 
 
+def test_call_claude_retries_then_raises_on_missing_executable(monkeypatch):
+    calls = {"count": 0}
+
+    def fake_run(*args, **kwargs):
+        calls["count"] += 1
+        raise FileNotFoundError("claude: command not found")
+
+    monkeypatch.setattr(claude_client.subprocess, "run", fake_run)
+
+    with pytest.raises(claude_client.ClaudeCLIError):
+        claude_client.call_claude("prompt", {"type": "object"})
+
+    assert calls["count"] == 2
+
+
 def test_call_claude_raises_after_two_failures(monkeypatch):
     monkeypatch.setattr(
         claude_client.subprocess,

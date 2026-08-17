@@ -26,10 +26,10 @@ def _run_claude(prompt: str, schema: dict, timeout: int) -> dict:
 def call_claude(prompt: str, schema: dict, timeout: int = 120) -> dict:
     try:
         return _run_claude(prompt, schema, timeout)
-    except (subprocess.TimeoutExpired, ClaudeCLIError, json.JSONDecodeError, KeyError) as first_error:
+    except (subprocess.TimeoutExpired, ClaudeCLIError, json.JSONDecodeError, KeyError, OSError) as first_error:
         try:
             return _run_claude(prompt, schema, timeout)
-        except (subprocess.TimeoutExpired, ClaudeCLIError, json.JSONDecodeError, KeyError) as second_error:
+        except (subprocess.TimeoutExpired, ClaudeCLIError, json.JSONDecodeError, KeyError, OSError) as second_error:
             raise ClaudeCLIError(
                 f"Claude CLI failed twice: first={first_error!r}, second={second_error!r}"
             ) from second_error
