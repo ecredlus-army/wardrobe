@@ -44,6 +44,20 @@ def create_app(base_dir: Path) -> FastAPI:
     data_dir = base_dir / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
+    # StaticFiles serves index.html/styles.css/app.js with no Cache-Control
+    # header, so browsers apply their own heuristic caching and can keep
+    # serving a stale copy of the frontend indefinitely after it changes.
+    # Forcing revalidation on every load (via the existing ETag/Last-Modified
+    # StaticFiles already sets) keeps this a local dev-friendly no-op most of
+    # the time -- a 304 when nothing changed -- while guaranteeing an edited
+    # file is picked up on the very next reload instead of silently not.
+    @app.middleware("http")
+    async def no_cache_frontend_assets(request, call_next):
+        response = await call_next(request)
+        if request.url.path in ("/", "/index.html", "/styles.css", "/app.js"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     @app.get("/api/health")
     def health():
         return {"status": "ok"}

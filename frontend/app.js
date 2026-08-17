@@ -24,17 +24,64 @@ function setActiveNav(button) {
   [navPlan, navHistory].forEach((b) => b.classList.toggle("active", b === button));
 }
 
+// Guards against overlapping renders: every user-initiated action (a nav
+// click, a form submit, "Back to start") bumps this counter and captures
+// its own value. Anything that mutates #app after an `await` checks its
+// token first — if a newer action started in the meantime, the stale one
+// silently bails instead of appending on top of (or racing) the current
+// screen. Without this, clicking quickly (e.g. Back to start, then
+// History, before the first request resolves) can leave two screens'
+// content mixed together in the DOM.
+let renderGeneration = 0;
+
+function beginRender() {
+  return ++renderGeneration;
+}
+
+function isCurrent(token) {
+  return token === renderGeneration;
+}
+
+// Every render replaces #app's contents, then re-triggers the entrance
+// animation so a screen change is always visually unmistakable — restarting
+// a CSS animation requires forcing a reflow between removing and re-adding
+// the class.
+function animateIn() {
+  app.classList.remove("enter");
+  void app.offsetWidth;
+  app.classList.add("enter");
+}
+
+// Marks a button as in-flight: disabled, spinner shown in place of its
+// label (label kept via a data attribute so it can be restored exactly).
+function setBusy(button, busyLabel) {
+  if (button.dataset.label === undefined) {
+    button.dataset.label = button.textContent;
+  }
+  button.disabled = true;
+  button.classList.add("is-busy");
+  if (busyLabel) button.textContent = busyLabel;
+}
+
+function clearBusy(button) {
+  button.disabled = false;
+  button.classList.remove("is-busy");
+  if (button.dataset.label !== undefined) {
+    button.textContent = button.dataset.label;
+  }
+}
+
 function renderError(message) {
   app.innerHTML = "";
   const banner = document.createElement("div");
   banner.className = "banner error";
   banner.textContent = message;
-  app.appendChild(banner);
   const retry = document.createElement("button");
   retry.className = "primary";
   retry.textContent = "Back to start";
   retry.onclick = renderPlanScreen;
-  app.appendChild(retry);
+  app.append(banner, retry);
+  animateIn();
 }
 
 async function ensureWardrobeLoaded() {
@@ -45,83 +92,131 @@ async function ensureWardrobeLoaded() {
 }
 
 async function renderPlanScreen() {
+  const token = beginRender();
   setActiveNav(navPlan);
   app.innerHTML = "";
 
   try {
     const settings = await fetchJSON("/api/settings");
+    if (!isCurrent(token)) return;
     if (!settings) {
       renderHomeLocationForm();
       return;
     }
     renderScenarioForm();
   } catch (error) {
+    if (!isCurrent(token)) return;
     renderError(error.message);
   }
 }
 
 function renderHomeLocationForm() {
   app.innerHTML = "";
-  const heading = document.createElement("p");
-  heading.textContent = "First, what's your home base? This is used for day-to-day weather.";
+
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "eyebrow";
+  eyebrow.textContent = "One-time setup";
+
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = "What's your home base?";
+
+  const helper = document.createElement("p");
+  helper.className = "helper-text";
+  helper.textContent = "We'll use this for day-to-day weather. Trips can always use a different place.";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "field onboard";
   const input = document.createElement("input");
   input.type = "text";
   input.placeholder = "City, State";
+  wrapper.appendChild(input);
+
   const button = document.createElement("button");
   button.className = "primary";
   button.textContent = "Save";
   button.onclick = async () => {
+    const token = beginRender();
+    setBusy(button);
     try {
       await fetchJSON("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ home_location: input.value }),
       });
+      if (!isCurrent(token)) return;
       renderScenarioForm();
     } catch (error) {
+      if (!isCurrent(token)) return;
       renderError(error.message);
+    } finally {
+      clearBusy(button);
     }
   };
-  app.append(heading, input, button);
+
+  app.append(eyebrow, heading, helper, wrapper, button);
+  animateIn();
+  input.focus();
 }
 
 function renderScenarioForm() {
   app.innerHTML = "";
+
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = "Describe the scenario";
+
   const label = document.createElement("label");
-  label.textContent = "Describe the scenario";
+  label.className = "field-label";
+  label.textContent = "A trip, an event, or just an ordinary day — however much detail you have.";
+
   const textarea = document.createElement("textarea");
   textarea.rows = 3;
   textarea.placeholder = "e.g. a 3-day work trip to Chicago next week, or just a casual Tuesday at home";
+
   const button = document.createElement("button");
   button.className = "primary";
   button.textContent = "Continue";
   button.onclick = async () => {
+    const token = beginRender();
     state.scenario = textarea.value;
-    button.disabled = true;
-    button.textContent = "Thinking…";
+    setBusy(button, "Thinking…");
     try {
       const result = await fetchJSON("/api/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario: state.scenario }),
       });
+      if (!isCurrent(token)) return;
       state.questionsResult = result;
       if (result.questions.length === 0 && !result.needs_weather) {
-        await submitOutfitsRequest([]);
+        await submitOutfitsRequest([], { needs_weather: false }, token);
       } else {
         renderQuestionsForm(result);
       }
     } catch (error) {
+      if (!isCurrent(token)) return;
       renderError(error.message);
+    } finally {
+      clearBusy(button);
     }
   };
-  app.append(label, textarea, button);
+
+  app.append(heading, label, textarea, document.createElement("br"), button);
+  animateIn();
+  textarea.focus();
 }
 
 function renderQuestionsForm(result) {
   app.innerHTML = "";
-  const fields = [];
 
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = "A couple more details";
+
+  app.appendChild(heading);
+
+  const fields = [];
   if (result.needs_weather) {
     fields.push({ key: "location", label: result.location_prompt || "Where?", type: "text" });
     fields.push({ key: "date_start", label: `${result.date_prompt || "Which dates?"} (start)`, type: "date" });
@@ -148,8 +243,8 @@ function renderQuestionsForm(result) {
   button.className = "primary";
   button.textContent = "Get outfit ideas";
   button.onclick = async () => {
-    button.disabled = true;
-    button.textContent = "Thinking…";
+    const token = beginRender();
+    setBusy(button, "Thinking…");
     const qna = result.questions.map((question, index) => ({
       question,
       answer: inputs[`q${index}`].value,
@@ -163,21 +258,26 @@ function renderQuestionsForm(result) {
         }
       : { needs_weather: false };
     try {
-      await submitOutfitsRequest(qna, extra);
+      await submitOutfitsRequest(qna, extra, token);
     } catch (error) {
+      if (!isCurrent(token)) return;
       renderError(error.message);
+    } finally {
+      clearBusy(button);
     }
   };
   app.appendChild(button);
+  animateIn();
 }
 
-async function submitOutfitsRequest(qna, extra = { needs_weather: false }) {
+async function submitOutfitsRequest(qna, extra = { needs_weather: false }, token = beginRender()) {
   await ensureWardrobeLoaded();
   const result = await fetchJSON("/api/outfits", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ scenario: state.scenario, qna, ...extra }),
   });
+  if (!isCurrent(token)) return;
   state.outfitsResult = { ...result, qna };
   state.carouselIndex = 0;
   renderCarousel();
@@ -205,14 +305,7 @@ function renderWeatherBanner(weather) {
   return banner;
 }
 
-function renderCarousel() {
-  app.innerHTML = "";
-  const { weather, options, qna } = state.outfitsResult;
-
-  const weatherBanner = renderWeatherBanner(weather);
-  if (weatherBanner) app.appendChild(weatherBanner);
-
-  const option = options[state.carouselIndex];
+function buildCarouselCard(option) {
   const card = document.createElement("div");
   card.className = "carousel-card";
 
@@ -230,6 +323,7 @@ function renderCarousel() {
 
   if (option.generic_items.length > 0) {
     const list = document.createElement("ul");
+    list.className = "generic-items";
     option.generic_items.forEach((text) => {
       const li = document.createElement("li");
       li.textContent = text;
@@ -239,71 +333,151 @@ function renderCarousel() {
   }
 
   const rationale = document.createElement("p");
-  rationale.textContent = option.rationale;
+  rationale.className = "rationale";
+  rationale.textContent = `“${option.rationale}”`;
   card.appendChild(rationale);
 
   if (option.occasion_fit) {
     const occasion = document.createElement("p");
-    occasion.textContent = `Occasion fit: ${option.occasion_fit}`;
+    occasion.className = "fit-note";
+    occasion.innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = "Occasion: ";
+    occasion.append(strong, document.createTextNode(option.occasion_fit));
     card.appendChild(occasion);
   }
   if (option.weather_fit) {
     const weatherFit = document.createElement("p");
-    weatherFit.textContent = `Weather fit: ${option.weather_fit}`;
+    weatherFit.className = "fit-note";
+    const strong = document.createElement("strong");
+    strong.textContent = "Weather: ";
+    weatherFit.append(strong, document.createTextNode(option.weather_fit));
     card.appendChild(weatherFit);
   }
+
+  return card;
+}
+
+function renderCarousel() {
+  app.innerHTML = "";
+  const { weather, options, qna } = state.outfitsResult;
+
+  const weatherBanner = renderWeatherBanner(weather);
+  if (weatherBanner) app.appendChild(weatherBanner);
+
+  const wrap = document.createElement("div");
+  wrap.className = "carousel-wrap";
+
+  const nav = document.createElement("div");
+  nav.className = "carousel";
+
+  const prev = document.createElement("button");
+  prev.className = "carousel-arrow";
+  prev.setAttribute("aria-label", "Previous option");
+  prev.textContent = "←";
+  prev.disabled = state.carouselIndex === 0;
+  prev.onclick = () => moveCarousel(-1);
+
+  const card = buildCarouselCard(options[state.carouselIndex]);
 
   const chooseButton = document.createElement("button");
   chooseButton.className = "primary";
   chooseButton.textContent = "Choose this outfit";
-  chooseButton.onclick = () => selectOption(option.id, qna, weather, options);
+  chooseButton.onclick = async () => {
+    const token = beginRender();
+    setBusy(chooseButton, "Saving…");
+    try {
+      await selectOption(options[state.carouselIndex].id, qna, weather, options, undefined, token);
+    } finally {
+      clearBusy(chooseButton);
+    }
+  };
   card.appendChild(chooseButton);
 
-  const nav = document.createElement("div");
-  nav.className = "carousel";
-  const prev = document.createElement("button");
-  prev.textContent = "← Prev";
-  prev.disabled = state.carouselIndex === 0;
-  prev.onclick = () => {
-    state.carouselIndex -= 1;
-    renderCarousel();
-  };
   const next = document.createElement("button");
-  next.textContent = "Next →";
+  next.className = "carousel-arrow";
+  next.setAttribute("aria-label", "Next option");
+  next.textContent = "→";
   next.disabled = state.carouselIndex === options.length - 1;
-  next.onclick = () => {
-    state.carouselIndex += 1;
-    renderCarousel();
-  };
+  next.onclick = () => moveCarousel(1);
+
   nav.append(prev, card, next);
-  app.appendChild(nav);
+  wrap.appendChild(nav);
 
   const dots = document.createElement("div");
   dots.className = "carousel-dots";
-  dots.textContent = options.map((_, i) => (i === state.carouselIndex ? "●" : "○")).join(" ");
-  app.appendChild(dots);
+  options.forEach((_, i) => {
+    const dot = document.createElement("span");
+    dot.className = "dot" + (i === state.carouselIndex ? " active" : "");
+    dots.appendChild(dot);
+  });
+  wrap.appendChild(dots);
 
   const noneButton = document.createElement("button");
+  noneButton.className = "link reject-link";
   noneButton.textContent = "None of these fit";
   noneButton.onclick = () => renderRejectForm(qna, weather, options);
-  app.appendChild(noneButton);
+  wrap.appendChild(noneButton);
+
+  app.appendChild(wrap);
+  animateIn();
+}
+
+// A short crossfade between cards makes Prev/Next feel responsive even
+// though the underlying render is instant — without this, swapping to an
+// identical layout at a different index can read as "nothing happened".
+function moveCarousel(delta) {
+  const token = beginRender();
+  const card = app.querySelector(".carousel-card");
+  if (card) {
+    card.classList.add("card-swap");
+    setTimeout(() => {
+      if (!isCurrent(token)) return;
+      state.carouselIndex += delta;
+      renderCarousel();
+    }, 90);
+  } else {
+    state.carouselIndex += delta;
+    renderCarousel();
+  }
 }
 
 function renderRejectForm(qna, weather, options) {
+  app.innerHTML = "";
+
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = "What didn't work?";
+
+  const helper = document.createElement("p");
+  helper.className = "helper-text";
+  helper.textContent = "Optional — this helps future suggestions fit better.";
+
   const wrapper = document.createElement("div");
-  const label = document.createElement("label");
-  label.textContent = "Optional: what didn't work?";
+  wrapper.className = "reject-form";
   const textarea = document.createElement("textarea");
   textarea.rows = 2;
+  textarea.placeholder = "e.g. too dressy, wrong colors, didn't have the right shoes…";
+
   const button = document.createElement("button");
   button.className = "primary";
   button.textContent = "Submit";
-  button.onclick = () => selectOption(null, qna, weather, options, textarea.value);
-  wrapper.append(label, textarea, button);
-  app.appendChild(wrapper);
+  button.onclick = async () => {
+    const token = beginRender();
+    setBusy(button, "Saving…");
+    try {
+      await selectOption(null, qna, weather, options, textarea.value, token);
+    } finally {
+      clearBusy(button);
+    }
+  };
+
+  wrapper.append(textarea, document.createElement("br"), button);
+  app.append(heading, helper, wrapper);
+  animateIn();
 }
 
-async function selectOption(selectedOptionId, qna, weather, options, note) {
+async function selectOption(selectedOptionId, qna, weather, options, note, token = beginRender()) {
   try {
     await fetchJSON("/api/select", {
       method: "POST",
@@ -317,51 +491,70 @@ async function selectOption(selectedOptionId, qna, weather, options, note) {
         note: note || null,
       }),
     });
+    if (!isCurrent(token)) return;
     app.innerHTML = "";
+    const wrapper = document.createElement("div");
+    wrapper.className = "confirmation";
     const confirmation = document.createElement("p");
     confirmation.textContent = "Saved. Ready for another scenario whenever you are.";
     const button = document.createElement("button");
     button.className = "primary";
     button.textContent = "Plan another outfit";
     button.onclick = renderPlanScreen;
-    app.append(confirmation, button);
+    wrapper.append(confirmation, button);
+    app.appendChild(wrapper);
+    animateIn();
   } catch (error) {
+    if (!isCurrent(token)) return;
     renderError(error.message);
   }
 }
 
 async function renderHistoryScreen() {
+  const token = beginRender();
   setActiveNav(navHistory);
   app.innerHTML = "";
   try {
     const entries = await fetchJSON("/api/history");
+    if (!isCurrent(token)) return;
     if (entries.length === 0) {
-      app.textContent = "No history yet.";
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "No history yet — plan your first outfit to start building it.";
+      app.appendChild(empty);
+      animateIn();
       return;
     }
+    const list = document.createElement("div");
+    list.className = "history-list";
     entries.forEach((entry) => {
       const row = document.createElement("div");
       row.className = "history-entry";
-      const chosen = entry.options.find((o) => o.id === entry.selected_option_id);
+      const chosen = (entry.options || []).find((o) => o.id === entry.selected_option_id);
 
-      const scenarioLine = document.createElement("strong");
+      const scenarioLine = document.createElement("span");
+      scenarioLine.className = "history-scenario";
       scenarioLine.textContent = entry.scenario;
+
+      const meta = document.createElement("span");
+      meta.className = "history-meta";
+      meta.textContent = new Date(entry.timestamp).toLocaleString();
 
       let resultText = chosen ? `Chose: ${chosen.rationale}` : "No option chosen";
       if (!chosen && entry.note) {
         resultText += ` — ${entry.note}`;
       }
+      const result = document.createElement("span");
+      result.className = "history-result";
+      result.textContent = resultText;
 
-      row.append(
-        scenarioLine,
-        document.createElement("br"),
-        document.createTextNode(new Date(entry.timestamp).toLocaleString()),
-        document.createElement("br"),
-        document.createTextNode(resultText)
-      );
-      app.appendChild(row);
+      row.append(scenarioLine, meta, result);
+      list.appendChild(row);
     });
+    app.appendChild(list);
+    animateIn();
   } catch (error) {
+    if (!isCurrent(token)) return;
     renderError(error.message);
   }
 }

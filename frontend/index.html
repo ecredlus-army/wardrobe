@@ -4,17 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Outfit Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header>
-    <h1>Outfit Planner</h1>
-    <nav>
-      <button id="nav-plan" class="nav-link active">Plan an outfit</button>
-      <button id="nav-history" class="nav-link">History</button>
-    </nav>
-  </header>
-  <main id="app"></main>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <h1>Outfit&nbsp;Planner</h1>
+        <p class="tagline">Dress for whatever&rsquo;s next.</p>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <button id="nav-plan" class="tab active">Plan an outfit</button>
+        <button id="nav-history" class="tab">History</button>
+      </nav>
+    </header>
+    <main id="app"></main>
+  </div>
   <script src="/app.js"></script>
 </body>
 </html>
