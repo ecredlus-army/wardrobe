@@ -59,7 +59,9 @@ def get_forecast(lat: float, lon: float, start_date: date, end_date: date) -> li
 
 
 def get_historical_average(lat: float, lon: float, start_date: date, end_date: date, years_back: int = 5) -> list[dict]:
-    sums: dict[str, dict] = defaultdict(lambda: {"temp_max": 0.0, "temp_min": 0.0, "precipitation_probability": 0.0, "n": 0})
+    sums: dict[str, dict] = defaultdict(
+        lambda: {"temp_max": 0.0, "temp_min": 0.0, "precipitation_probability": 0.0, "n": 0, "precip_n": 0}
+    )
 
     for years in range(1, years_back + 1):
         try:
@@ -91,7 +93,9 @@ def get_historical_average(lat: float, lon: float, start_date: date, end_date: d
             bucket = sums[bucket_date]
             bucket["temp_max"] += day["temp_max"] or 0
             bucket["temp_min"] += day["temp_min"] or 0
-            bucket["precipitation_probability"] += day["precipitation_probability"] or 0
+            if day["precipitation_probability"] is not None:
+                bucket["precipitation_probability"] += day["precipitation_probability"]
+                bucket["precip_n"] += 1
             bucket["n"] += 1
 
     return [
@@ -99,7 +103,9 @@ def get_historical_average(lat: float, lon: float, start_date: date, end_date: d
             "date": bucket_date,
             "temp_max": bucket["temp_max"] / bucket["n"],
             "temp_min": bucket["temp_min"] / bucket["n"],
-            "precipitation_probability": round(bucket["precipitation_probability"] / bucket["n"]),
+            "precipitation_probability": (
+                round(bucket["precipitation_probability"] / bucket["precip_n"]) if bucket["precip_n"] > 0 else None
+            ),
         }
         for bucket_date, bucket in sorted(sums.items())
         if bucket["n"] > 0
@@ -107,7 +113,7 @@ def get_historical_average(lat: float, lon: float, start_date: date, end_date: d
 
 
 def get_weather_for_range(lat: float, lon: float, start_date: date, end_date: date, today: date) -> dict:
-    if (start_date - today).days <= 15:
+    if (start_date - today).days <= 15 and (end_date - today).days <= 15:
         return {"kind": "forecast", "days": get_forecast(lat, lon, start_date, end_date)}
     return {"kind": "historical_average", "days": get_historical_average(lat, lon, start_date, end_date)}
 
@@ -116,8 +122,8 @@ def summarize_for_prompt(weather: dict) -> str:
     label = "Forecast" if weather.get("kind") == "forecast" else "Typical (historical average)"
     lines = [f"{label} weather:"]
     for day in weather.get("days", []):
-        lines.append(
-            f"- {day['date']}: high {day['temp_max']:.0f}°F, low {day['temp_min']:.0f}°F, "
-            f"{day['precipitation_probability']}% chance of precipitation"
-        )
+        line = f"- {day['date']}: high {day['temp_max']:.0f}°F, low {day['temp_min']:.0f}°F"
+        if day.get("precipitation_probability") is not None:
+            line += f", {day['precipitation_probability']}% chance of precipitation"
+        lines.append(line)
     return "\n".join(lines)

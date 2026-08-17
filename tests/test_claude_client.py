@@ -55,6 +55,18 @@ def test_call_claude_retries_then_raises_on_missing_executable(monkeypatch):
     assert calls["count"] == 2
 
 
+def test_call_claude_raises_when_executable_not_on_path_without_calling_subprocess(monkeypatch):
+    monkeypatch.setattr(claude_client.shutil, "which", lambda name: None)
+
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("subprocess.run should not be called when the claude CLI is not on PATH")
+
+    monkeypatch.setattr(claude_client.subprocess, "run", fail_if_called)
+
+    with pytest.raises(claude_client.ClaudeCLIError):
+        claude_client.call_claude("prompt", {"type": "object"})
+
+
 def test_call_claude_raises_after_two_failures(monkeypatch):
     monkeypatch.setattr(
         claude_client.subprocess,

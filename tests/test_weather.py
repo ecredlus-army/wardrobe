@@ -96,6 +96,20 @@ def test_get_weather_for_range_uses_historical_beyond_15_days(monkeypatch):
     assert result == {"kind": "historical_average", "days": [{"date": "typical"}]}
 
 
+def test_get_weather_for_range_uses_historical_when_end_date_beyond_15_days(monkeypatch):
+    # start_date is within the 15-day forecast window but end_date is not -- Open-Meteo's
+    # live forecast endpoint rejects requests whose end_date is beyond ~today+16 days, so
+    # this must fall back to historical_average rather than picking forecast off start_date alone.
+    monkeypatch.setattr(weather, "get_forecast", lambda *a, **k: [{"date": "should not be used"}])
+    monkeypatch.setattr(weather, "get_historical_average", lambda *a, **k: [{"date": "typical"}])
+
+    result = weather.get_weather_for_range(
+        30.27, -97.74, date(2026, 8, 24), date(2026, 8, 31), today=date(2026, 8, 10)
+    )
+
+    assert result == {"kind": "historical_average", "days": [{"date": "typical"}]}
+
+
 def test_summarize_for_prompt_labels_forecast_vs_historical():
     forecast_text = weather.summarize_for_prompt(
         {"kind": "forecast", "days": [{"date": "2026-08-20", "temp_max": 95.0, "temp_min": 75.0, "precipitation_probability": 10}]}
@@ -105,3 +119,74 @@ def test_summarize_for_prompt_labels_forecast_vs_historical():
     assert "Forecast" in forecast_text
     assert "95" in forecast_text
     assert "Typical" in historical_text
+
+
+def test_summarize_for_prompt_omits_precipitation_clause_when_none():
+    text = weather.summarize_for_prompt(
+        {
+            "kind": "historical_average",
+            "days": [{"date": "2026-12-01", "temp_max": 46.0, "temp_min": 42.0, "precipitation_probability": None}],
+        }
+    )
+
+    assert text == "Typical (historical average) weather:\n- 2026-12-01: high 46°F, low 42°F"
+    assert "precip" not in text.lower()
+
+
+def test_get_historical_average_produces_none_precipitation_when_no_valid_samples(monkeypatch):
+    # The archive API does not support precipitation_probability_max and returns null for it;
+    # a bucket with only None precipitation samples must report None, never a fabricated 0.
+    payload = {
+        "daily": {
+            "time": ["2026-12-01"],
+            "temperature_2m_max": [46.0],
+            "temperature_2m_min": [42.0],
+            "precipitation_probability_max": [None],
+        }
+    }
+    monkeypatch.setattr(weather.requests, "get", lambda url, params, timeout: FakeResponse(payload))
+
+    days = weather.get_historical_average(30.27, -97.74, date(2026, 12, 1), date(2026, 12, 1), years_back=1)
+
+    assert len(days) == 1
+    assert days[0]["precipitation_probability"] is None
+    assert days[0]["temp_max"] == 46.0
+    assert days[0]["temp_min"] == 42.0
+
+
+def test_get_historical_average_averages_precipitation_over_valid_samples_only(monkeypatch):
+    # Two years back: one year has a real precipitation sample, the other has null.
+    # The average must be computed over the single valid sample, not diluted by the null.
+    responses = [
+        {
+            "daily": {
+                "time": ["2025-12-01"],
+                "temperature_2m_max": [50.0],
+                "temperature_2m_min": [40.0],
+                "precipitation_probability_max": [20],
+            }
+        },
+        {
+            "daily": {
+                "time": ["2024-12-01"],
+                "temperature_2m_max": [42.0],
+                "temperature_2m_min": [38.0],
+                "precipitation_probability_max": [None],
+            }
+        },
+    ]
+    calls = {"count": 0}
+
+    def fake_get(url, params, timeout):
+        response = FakeResponse(responses[calls["count"]])
+        calls["count"] += 1
+        return response
+
+    monkeypatch.setattr(weather.requests, "get", fake_get)
+
+    days = weather.get_historical_average(30.27, -97.74, date(2026, 12, 1), date(2026, 12, 1), years_back=2)
+
+    assert len(days) == 1
+    assert days[0]["precipitation_probability"] == 20
+    assert days[0]["temp_max"] == 46.0
+    assert days[0]["temp_min"] == 39.0

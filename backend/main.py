@@ -103,10 +103,17 @@ def create_app(base_dir: Path) -> FastAPI:
                     weather_payload = None
 
         qna = [item.model_dump() for item in req.qna]
+        # weather_payload may be {"error": "..."} when the lookup failed; that dict is
+        # truthy, so it must never be handed to Claude as if it were real weather data --
+        # only a successful, error-free payload gets summarized into the prompt.
+        weather_for_prompt = weather_payload if weather_payload and "error" not in weather_payload else None
         try:
-            result = claude_client.ask_outfits(req.scenario, qna, weather_payload, items, history)
+            result = claude_client.ask_outfits(req.scenario, qna, weather_for_prompt, items, history)
         except claude_client.ClaudeCLIError as error:
             raise HTTPException(status_code=502, detail=str(error))
+
+        if len(result["options"]) != 3:
+            raise HTTPException(status_code=502, detail="Claude did not return exactly 3 outfit options")
 
         return {"weather": weather_payload, "options": result["options"]}
 

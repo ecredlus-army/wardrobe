@@ -195,7 +195,11 @@ function renderWeatherBanner(weather) {
   banner.className = "banner";
   const label = weather.kind === "forecast" ? "Forecast" : "Typical (historical average)";
   const days = weather.days
-    .map((day) => `${day.date}: ${Math.round(day.temp_max)}°/${Math.round(day.temp_min)}°F, ${day.precipitation_probability}% precip`)
+    .map((day) => {
+      const base = `${day.date}: ${Math.round(day.temp_max)}°/${Math.round(day.temp_min)}°F`;
+      const precip = day.precipitation_probability;
+      return precip === null || precip === undefined ? base : `${base}, ${precip}% precip`;
+    })
     .join(" · ");
   banner.textContent = `${label} — ${days}`;
   return banner;

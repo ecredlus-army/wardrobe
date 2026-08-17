@@ -51,6 +51,16 @@ def test_post_questions_returns_502_on_claude_failure(tmp_path, monkeypatch):
     assert response.status_code == 502
 
 
+def _three_options(prefix="r"):
+    return {
+        "options": [
+            {"id": 1, "items": [1], "generic_items": [], "rationale": f"{prefix}1", "weather_fit": None, "occasion_fit": "o1"},
+            {"id": 2, "items": [1], "generic_items": [], "rationale": f"{prefix}2", "weather_fit": None, "occasion_fit": "o2"},
+            {"id": 3, "items": [1], "generic_items": [], "rationale": f"{prefix}3", "weather_fit": None, "occasion_fit": "o3"},
+        ]
+    }
+
+
 def test_post_outfits_resolves_weather_from_location_when_trip_like(tmp_path, monkeypatch):
     monkeypatch.setattr(weather, "geocode", lambda location: {"name": "Austin", "lat": 30.27, "lon": -97.74})
     monkeypatch.setattr(
@@ -60,7 +70,7 @@ def test_post_outfits_resolves_weather_from_location_when_trip_like(tmp_path, mo
 
     def fake_ask_outfits(scenario, qna, weather_payload, items, history):
         captured["weather_payload"] = weather_payload
-        return {"options": [{"id": 1, "items": [1], "generic_items": [], "rationale": "r", "weather_fit": None, "occasion_fit": "o"}]}
+        return _three_options()
 
     monkeypatch.setattr(claude_client, "ask_outfits", fake_ask_outfits)
     client = TestClient(_make_app(tmp_path))
@@ -79,7 +89,7 @@ def test_post_outfits_resolves_weather_from_location_when_trip_like(tmp_path, mo
 
     assert response.status_code == 200
     assert response.json()["weather"] == {"kind": "forecast", "days": []}
-    assert len(response.json()["options"]) == 1
+    assert len(response.json()["options"]) == 3
     assert captured["weather_payload"] == {"kind": "forecast", "days": []}
 
 
@@ -88,17 +98,13 @@ def test_post_outfits_degrades_to_error_payload_when_geocode_fails_for_trip(tmp_
         raise weather.WeatherError("some message")
 
     monkeypatch.setattr(weather, "geocode", raise_geocode_error)
-    monkeypatch.setattr(
-        claude_client,
-        "ask_outfits",
-        lambda *a, **k: {
-            "options": [
-                {"id": 1, "items": [1], "generic_items": [], "rationale": "r1", "weather_fit": None, "occasion_fit": "o1"},
-                {"id": 2, "items": [1], "generic_items": [], "rationale": "r2", "weather_fit": None, "occasion_fit": "o2"},
-                {"id": 3, "items": [1], "generic_items": [], "rationale": "r3", "weather_fit": None, "occasion_fit": "o3"},
-            ]
-        },
-    )
+    captured = {}
+
+    def fake_ask_outfits(scenario, qna, weather_payload, items, history):
+        captured["weather_payload"] = weather_payload
+        return _three_options()
+
+    monkeypatch.setattr(claude_client, "ask_outfits", fake_ask_outfits)
     client = TestClient(_make_app(tmp_path))
 
     response = client.post(
@@ -114,26 +120,59 @@ def test_post_outfits_degrades_to_error_payload_when_geocode_fails_for_trip(tmp_
 
     assert response.status_code == 200
     assert response.json()["weather"] == {"error": "some message"}
+    # The frontend still needs to see the error payload, but Claude must never be told
+    # this truthy {"error": ...} dict is real weather data.
+    assert captured["weather_payload"] is None
 
 
 def test_post_outfits_uses_saved_home_location_when_not_trip_like(tmp_path, monkeypatch):
     monkeypatch.setattr(
         weather, "get_weather_for_range", lambda lat, lon, start, end, today: {"kind": "forecast", "days": []}
     )
-    monkeypatch.setattr(claude_client, "ask_outfits", lambda *a, **k: {"options": []})
+    monkeypatch.setattr(claude_client, "ask_outfits", lambda *a, **k: _three_options())
     client = TestClient(_make_app(tmp_path, settings={"home_location": "Austin", "lat": 30.27, "lon": -97.74}))
 
     response = client.post("/api/outfits", json={"scenario": "casual Tuesday", "needs_weather": False})
 
     assert response.status_code == 200
     assert response.json()["weather"] == {"kind": "forecast", "days": []}
+    assert len(response.json()["options"]) == 3
 
 
 def test_post_outfits_skips_weather_when_no_home_location_saved(tmp_path, monkeypatch):
-    monkeypatch.setattr(claude_client, "ask_outfits", lambda *a, **k: {"options": []})
+    monkeypatch.setattr(claude_client, "ask_outfits", lambda *a, **k: _three_options())
     client = TestClient(_make_app(tmp_path))
 
     response = client.post("/api/outfits", json={"scenario": "casual Tuesday", "needs_weather": False})
 
     assert response.status_code == 200
     assert response.json()["weather"] is None
+    assert len(response.json()["options"]) == 3
+
+
+def test_post_outfits_returns_502_when_claude_returns_wrong_option_count(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        claude_client,
+        "ask_outfits",
+        lambda *a, **k: {
+            "options": [
+                {"id": 1, "items": [1], "generic_items": [], "rationale": "r1", "weather_fit": None, "occasion_fit": "o1"},
+            ]
+        },
+    )
+    client = TestClient(_make_app(tmp_path))
+
+    response = client.post("/api/outfits", json={"scenario": "casual Tuesday", "needs_weather": False})
+
+    assert response.status_code == 502
+    assert "3 outfit options" in response.json()["detail"]
+
+
+def test_post_outfits_returns_502_when_claude_returns_empty_options(tmp_path, monkeypatch):
+    monkeypatch.setattr(claude_client, "ask_outfits", lambda *a, **k: {"options": []})
+    client = TestClient(_make_app(tmp_path))
+
+    response = client.post("/api/outfits", json={"scenario": "casual Tuesday", "needs_weather": False})
+
+    assert response.status_code == 502
+    assert "3 outfit options" in response.json()["detail"]

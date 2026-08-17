@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 
 from . import history_store, schemas, wardrobe_store, weather as weather_module
@@ -8,9 +9,9 @@ class ClaudeCLIError(Exception):
     pass
 
 
-def _run_claude(prompt: str, schema: dict, timeout: int) -> dict:
+def _run_claude(executable: str, prompt: str, schema: dict, timeout: int) -> dict:
     proc = subprocess.run(
-        ["claude", "-p", prompt, "--output-format", "json", "--json-schema", json.dumps(schema), "--allowedTools", ""],
+        [executable, "-p", prompt, "--output-format", "json", "--json-schema", json.dumps(schema), "--allowedTools", ""],
         capture_output=True,
         text=True,
         timeout=timeout,
@@ -24,11 +25,18 @@ def _run_claude(prompt: str, schema: dict, timeout: int) -> dict:
 
 
 def call_claude(prompt: str, schema: dict, timeout: int = 120) -> dict:
+    # Resolve the executable once via shutil.which, not a bare "claude" string: on Windows,
+    # subprocess.run's PATH resolution (unlike a real shell) does not consult PATHEXT, so an
+    # npm-global install's claude.cmd would silently fail to launch. shutil.which does consult
+    # PATHEXT and will find claude.cmd/.exe/.bat as appropriate for the platform.
+    executable = shutil.which("claude")
+    if executable is None:
+        raise ClaudeCLIError("claude CLI not found on PATH")
     try:
-        return _run_claude(prompt, schema, timeout)
+        return _run_claude(executable, prompt, schema, timeout)
     except (subprocess.TimeoutExpired, ClaudeCLIError, json.JSONDecodeError, KeyError, OSError) as first_error:
         try:
-            return _run_claude(prompt, schema, timeout)
+            return _run_claude(executable, prompt, schema, timeout)
         except (subprocess.TimeoutExpired, ClaudeCLIError, json.JSONDecodeError, KeyError, OSError) as second_error:
             raise ClaudeCLIError(
                 f"Claude CLI failed twice: first={first_error!r}, second={second_error!r}"
