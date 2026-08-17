@@ -1,6 +1,7 @@
 import json
 import shutil
 import subprocess
+from datetime import date
 
 from . import history_store, schemas, wardrobe_store, weather as weather_module
 
@@ -60,6 +61,18 @@ def build_questions_prompt(scenario: str, wardrobe_summary: str, history_summary
     )
 
 
+def _describe_trip_length(trip_start: str | None, trip_end: str | None) -> str:
+    if not trip_start or not trip_end:
+        return "This is a multi-day trip (exact dates unknown)."
+    try:
+        start = date.fromisoformat(trip_start)
+        end = date.fromisoformat(trip_end)
+        days = (end - start).days + 1
+    except ValueError:
+        return f"This is a trip from {trip_start} to {trip_end}."
+    return f"This trip spans {days} day{'s' if days != 1 else ''}, from {trip_start} to {trip_end}."
+
+
 def build_outfits_prompt(
     scenario: str,
     qna: list[dict],
@@ -67,6 +80,8 @@ def build_outfits_prompt(
     wardrobe_items: list[dict],
     history_summary: str,
     is_trip_like: bool = False,
+    trip_start: str | None = None,
+    trip_end: str | None = None,
 ) -> str:
     qna_text = "\n".join(f"Q: {item['question']}\nA: {item['answer']}" for item in qna) or "(none)"
     weather_text = weather_module.summarize_for_prompt(weather) if weather else "(no weather data available)"
@@ -75,14 +90,21 @@ def build_outfits_prompt(
         f"{item.get('brand') or 'unknown brand'} | {item.get('fit_notes') or ''}"
         for item in wardrobe_items
     )
-    packing_instruction = (
-        "This is a trip: also return a packing_list array of items to bring beyond the outfits "
-        "themselves -- toiletries, chargers, documents, extra layers, accessories -- tailored to the "
-        "scenario, dates, and weather above. If the wardrobe has no cataloged item for something the "
-        "trip needs (e.g. a coat, sneakers), that gap belongs here as a packing_list entry too."
-        if is_trip_like
-        else "This is not a trip: return an empty packing_list array."
-    )
+    if is_trip_like:
+        packing_instruction = (
+            f"{_describe_trip_length(trip_start, trip_end)} Also return a packing_list object with:\n"
+            "- day_plan: one entry per day (split into more entries if the scenario or clarifying "
+            "answers mention distinct events on the same day, e.g. 'Day 2 - conference' and "
+            "'Day 2 - dinner'). Each entry needs a short day label, the wardrobe item ids that make "
+            "up that FULL day's outfit (same rule as above: a complete top+bottom look, never a "
+            "single garment), and any generic items that day's look needs.\n"
+            "- extras: a flat list of non-outfit items to pack (toiletries, chargers, documents, "
+            "adapters), naming quantities in the text where it matters (e.g. 'socks (3 pairs)').\n"
+            "Reuse real wardrobe items across multiple days where reasonable -- the traveler owns one "
+            "of each real item, not a fresh copy per day, so the same blazer or pants can reappear."
+        )
+    else:
+        packing_instruction = "This is not a trip: return packing_list with an empty day_plan and empty extras."
     return (
         "You are a personal styling assistant. Suggest outfits using ONLY the real wardrobe items listed "
         "below by their id -- never invent an id. You may also suggest generic items (e.g. shoes, "
@@ -93,9 +115,11 @@ def build_outfits_prompt(
         f"Clarifying answers:\n{qna_text}\n\n"
         f"Weather:\n{weather_text}\n\n"
         f"Recent past choices (most recent last):\n{history_summary}\n\n"
-        "Return exactly 3 distinct outfit options. For each, list the wardrobe item ids used, any "
-        "generic items as short text, a one-sentence rationale, how it suits the weather (or null if no "
-        "weather data), and how it suits the occasion.\n\n"
+        "Return exactly 3 distinct outfit options. Each option MUST be a complete, wearable outfit -- "
+        "cover both the top half and bottom half of the body (e.g. a blouse/top WITH pants), optionally "
+        "layered with a blazer. Never return a single garment by itself as a full option. For each, list "
+        "the wardrobe item ids used, any generic items as short text, a one-sentence rationale, how it "
+        "suits the weather (or null if no weather data), and how it suits the occasion.\n\n"
         f"{packing_instruction}"
     )
 
@@ -114,8 +138,17 @@ def ask_outfits(
     wardrobe_items: list[dict],
     history: list[dict],
     is_trip_like: bool = False,
+    trip_start: str | None = None,
+    trip_end: str | None = None,
 ) -> dict:
     prompt = build_outfits_prompt(
-        scenario, qna, weather, wardrobe_items, history_store.recent_history_summary(history), is_trip_like
+        scenario,
+        qna,
+        weather,
+        wardrobe_items,
+        history_store.recent_history_summary(history),
+        is_trip_like,
+        trip_start,
+        trip_end,
     )
     return call_claude(prompt, schemas.OUTFITS_SCHEMA)

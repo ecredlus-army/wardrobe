@@ -110,13 +110,17 @@ def test_ask_outfits_builds_prompt_and_delegates_to_call_claude(monkeypatch):
     qna = [{"question": "Where?", "answer": "Austin"}]
     weather = {"kind": "forecast", "days": []}
 
-    result = claude_client.ask_outfits("business trip", qna, weather, items, [], is_trip_like=True)
+    result = claude_client.ask_outfits(
+        "business trip", qna, weather, items, [], is_trip_like=True, trip_start="2026-08-20", trip_end="2026-08-22"
+    )
 
     assert result == {"options": [], "packing_list": []}
     assert "business trip" in captured["prompt"]
     assert "Austin" in captured["prompt"]
     assert "id=1" in captured["prompt"]
-    assert "packing_list array of items to bring" in captured["prompt"]
+    assert "This trip spans 3 days, from 2026-08-20 to 2026-08-22" in captured["prompt"]
+    assert "day_plan" in captured["prompt"]
+    assert "extras" in captured["prompt"]
     assert captured["schema"] is claude_client.schemas.OUTFITS_SCHEMA
 
 
@@ -139,4 +143,34 @@ def test_ask_outfits_defaults_to_not_trip_like_and_asks_for_empty_packing_list(m
 
     claude_client.ask_outfits("casual Tuesday", [], None, [], [])
 
-    assert "return an empty packing_list array" in captured["prompt"]
+    assert "empty day_plan and empty extras" in captured["prompt"]
+
+
+def test_ask_outfits_describes_trip_length_fallback_without_dates(monkeypatch):
+    captured = {}
+
+    def fake_call_claude(prompt, schema, timeout=120):
+        captured["prompt"] = prompt
+        return {"options": [], "packing_list": []}
+
+    monkeypatch.setattr(claude_client, "call_claude", fake_call_claude)
+
+    claude_client.ask_outfits("a work trip", [], None, [], [], is_trip_like=True)
+
+    assert "multi-day trip (exact dates unknown)" in captured["prompt"]
+
+
+def test_ask_outfits_describes_trip_length_fallback_with_unparseable_dates(monkeypatch):
+    captured = {}
+
+    def fake_call_claude(prompt, schema, timeout=120):
+        captured["prompt"] = prompt
+        return {"options": [], "packing_list": []}
+
+    monkeypatch.setattr(claude_client, "call_claude", fake_call_claude)
+
+    claude_client.ask_outfits(
+        "a work trip", [], None, [], [], is_trip_like=True, trip_start="not-a-date", trip_end="also-not-a-date"
+    )
+
+    assert "This is a trip from not-a-date to also-not-a-date" in captured["prompt"]

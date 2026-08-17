@@ -9,6 +9,16 @@ QUESTIONS_SCHEMA = {
     "required": ["needs_weather", "location_prompt", "date_prompt", "questions"],
 }
 
+_DAY_OUTFIT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "day": {"type": "string"},
+        "items": {"type": "array", "items": {"type": "integer"}, "minItems": 2},
+        "generic_items": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["day", "items", "generic_items"],
+}
+
 OUTFITS_SCHEMA = {
     "type": "object",
     "properties": {
@@ -20,7 +30,9 @@ OUTFITS_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "id": {"type": "integer"},
-                    "items": {"type": "array", "items": {"type": "integer"}},
+                    # minItems: 2 -- a real outfit is at least a top half + a bottom half, never
+                    # a single garment on its own.
+                    "items": {"type": "array", "items": {"type": "integer"}, "minItems": 2},
                     "generic_items": {"type": "array", "items": {"type": "string"}},
                     "rationale": {"type": "string"},
                     "weather_fit": {"type": ["string", "null"]},
@@ -30,8 +42,12 @@ OUTFITS_SCHEMA = {
             },
         },
         "packing_list": {
-            "type": "array",
-            "items": {"type": "string"},
+            "type": "object",
+            "properties": {
+                "day_plan": {"type": "array", "items": _DAY_OUTFIT_SCHEMA},
+                "extras": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["day_plan", "extras"],
         },
     },
     "required": ["options", "packing_list"],

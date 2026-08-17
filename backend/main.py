@@ -36,7 +36,7 @@ class SelectRequest(BaseModel):
     qna: list[QnaItem] = []
     weather: dict | None = None
     options: list[dict]
-    packing_list: list[str] = []
+    packing_list: dict = {}
     selected_option_id: int | None = None
     note: str | None = None
 
@@ -129,7 +129,14 @@ def create_app(base_dir: Path) -> FastAPI:
         weather_for_prompt = weather_payload if weather_payload and "error" not in weather_payload else None
         try:
             result = claude_client.ask_outfits(
-                req.scenario, qna, weather_for_prompt, items, history, is_trip_like=req.needs_weather
+                req.scenario,
+                qna,
+                weather_for_prompt,
+                items,
+                history,
+                is_trip_like=req.needs_weather,
+                trip_start=req.date_start if req.needs_weather else None,
+                trip_end=req.date_end if req.needs_weather else None,
             )
         except claude_client.ClaudeCLIError as error:
             raise HTTPException(status_code=502, detail=str(error))
@@ -140,7 +147,7 @@ def create_app(base_dir: Path) -> FastAPI:
         return {
             "weather": weather_payload,
             "options": result["options"],
-            "packing_list": result.get("packing_list", []),
+            "packing_list": result.get("packing_list") or {"day_plan": [], "extras": []},
         }
 
     @app.post("/api/select")

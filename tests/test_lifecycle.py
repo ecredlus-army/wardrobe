@@ -73,7 +73,7 @@ def _fake_subprocess_run(args, capture_output=True, text=True, timeout=120):
                     "occasion_fit": "casual day",
                 },
             ],
-            "packing_list": [],
+            "packing_list": {"day_plan": [], "extras": []},
         }
     else:
         payload = {"needs_weather": False, "location_prompt": None, "date_prompt": None, "questions": []}

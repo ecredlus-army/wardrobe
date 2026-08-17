@@ -376,15 +376,19 @@ function buildCarouselCard(option) {
   return card;
 }
 
-function renderPackingList(packingList) {
-  if (!packingList || packingList.length === 0) return null;
-  const section = document.createElement("div");
-  section.className = "packing-list";
-  const heading = document.createElement("p");
-  heading.className = "eyebrow";
-  heading.textContent = "Don't forget to pack";
+function buildThumb(itemId) {
+  const item = state.wardrobeById.get(itemId);
+  if (!item) return null;
+  const img = document.createElement("img");
+  img.src = `/${item.images.hang || item.images.worn}`;
+  img.alt = `${item.category} (${item.color || "unknown color"})`;
+  return img;
+}
+
+function buildChecklist(items) {
   const list = document.createElement("ul");
-  packingList.forEach((text) => {
+  list.className = "checklist";
+  items.forEach((text) => {
     const li = document.createElement("li");
     const label = document.createElement("label");
     const checkbox = document.createElement("input");
@@ -394,7 +398,83 @@ function renderPackingList(packingList) {
     li.appendChild(label);
     list.appendChild(li);
   });
-  section.append(heading, list);
+  return list;
+}
+
+function renderPackingList(packingList) {
+  const dayPlan = (packingList && packingList.day_plan) || [];
+  const extras = (packingList && packingList.extras) || [];
+  if (dayPlan.length === 0 && extras.length === 0) return null;
+
+  const section = document.createElement("div");
+  section.className = "packing-list";
+
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = "Packing list";
+  section.appendChild(heading);
+
+  if (dayPlan.length > 0) {
+    const uniqueItemIds = [...new Set(dayPlan.flatMap((day) => day.items))];
+
+    const packEyebrow = document.createElement("p");
+    packEyebrow.className = "eyebrow";
+    packEyebrow.textContent = `Pack these ${uniqueItemIds.length} pieces`;
+    section.appendChild(packEyebrow);
+
+    const packGrid = document.createElement("div");
+    packGrid.className = "wardrobe-grid";
+    uniqueItemIds.forEach((itemId) => {
+      const img = buildThumb(itemId);
+      if (img) packGrid.appendChild(img);
+    });
+    section.appendChild(packGrid);
+
+    const dayEyebrow = document.createElement("p");
+    dayEyebrow.className = "eyebrow day-by-day-heading";
+    dayEyebrow.textContent = "Day by day";
+    section.appendChild(dayEyebrow);
+
+    dayPlan.forEach((day) => {
+      const dayRow = document.createElement("div");
+      dayRow.className = "packing-day";
+
+      const dayLabel = document.createElement("p");
+      dayLabel.className = "packing-day-label";
+      dayLabel.textContent = day.day;
+      dayRow.appendChild(dayLabel);
+
+      const photos = document.createElement("div");
+      photos.className = "carousel-photos";
+      day.items.forEach((itemId) => {
+        const img = buildThumb(itemId);
+        if (img) photos.appendChild(img);
+      });
+      dayRow.appendChild(photos);
+
+      if (day.generic_items && day.generic_items.length > 0) {
+        const list = document.createElement("ul");
+        list.className = "generic-items";
+        day.generic_items.forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          list.appendChild(li);
+        });
+        dayRow.appendChild(list);
+      }
+
+      section.appendChild(dayRow);
+    });
+  }
+
+  if (extras.length > 0) {
+    const extrasEyebrow = document.createElement("p");
+    extrasEyebrow.className = "eyebrow day-by-day-heading";
+    extrasEyebrow.textContent = "Also bring";
+    section.appendChild(extrasEyebrow);
+    section.appendChild(buildChecklist(extras));
+  }
+
   return section;
 }
 
@@ -531,7 +611,7 @@ async function selectOption(selectedOptionId, qna, weather, options, packingList
         qna,
         weather,
         options,
-        packing_list: packingList || [],
+        packing_list: packingList || { day_plan: [], extras: [] },
         selected_option_id: selectedOptionId,
         note: note || null,
       }),
