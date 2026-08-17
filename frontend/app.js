@@ -48,12 +48,16 @@ async function renderPlanScreen() {
   setActiveNav(navPlan);
   app.innerHTML = "";
 
-  const settings = await fetchJSON("/api/settings");
-  if (!settings) {
-    renderHomeLocationForm();
-    return;
+  try {
+    const settings = await fetchJSON("/api/settings");
+    if (!settings) {
+      renderHomeLocationForm();
+      return;
+    }
+    renderScenarioForm();
+  } catch (error) {
+    renderError(error.message);
   }
-  renderScenarioForm();
 }
 
 function renderHomeLocationForm() {
@@ -335,9 +339,22 @@ async function renderHistoryScreen() {
       const row = document.createElement("div");
       row.className = "history-entry";
       const chosen = entry.options.find((o) => o.id === entry.selected_option_id);
-      row.innerHTML = `<strong>${entry.scenario}</strong><br>${new Date(entry.timestamp).toLocaleString()}<br>${
-        chosen ? `Chose: ${chosen.rationale}` : "No option chosen" + (entry.note ? ` — ${entry.note}` : "")
-      }`;
+
+      const scenarioLine = document.createElement("strong");
+      scenarioLine.textContent = entry.scenario;
+
+      let resultText = chosen ? `Chose: ${chosen.rationale}` : "No option chosen";
+      if (!chosen && entry.note) {
+        resultText += ` — ${entry.note}`;
+      }
+
+      row.append(
+        scenarioLine,
+        document.createElement("br"),
+        document.createTextNode(new Date(entry.timestamp).toLocaleString()),
+        document.createElement("br"),
+        document.createTextNode(resultText)
+      );
       app.appendChild(row);
     });
   } catch (error) {
