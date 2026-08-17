@@ -691,7 +691,7 @@ def summarize_for_prompt(weather: dict) -> str:
 - [ ] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_weather.py -v`
-Expected: PASS (9 passed)
+Expected: PASS (8 passed)
 
 - [ ] **Step 5: Commit**
 
