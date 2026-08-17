@@ -1,0 +1,100 @@
+# tests/test_claude_client.py
+import json
+import subprocess
+
+import pytest
+
+from backend import claude_client
+
+
+def _fake_completed_process(result_payload, is_error=False, returncode=0):
+    envelope = {"is_error": is_error, "result": json.dumps(result_payload) if not is_error else result_payload}
+    return subprocess.CompletedProcess(args=["claude"], returncode=returncode, stdout=json.dumps(envelope), stderr="")
+
+
+def test_call_claude_parses_inner_json(monkeypatch):
+    expected = {"questions": [], "is_trip_like": False}
+    monkeypatch.setattr(
+        claude_client.subprocess, "run", lambda *a, **k: _fake_completed_process(expected)
+    )
+
+    result = claude_client.call_claude("prompt", {"type": "object"})
+
+    assert result == expected
+
+
+def test_call_claude_retries_once_then_succeeds(monkeypatch):
+    calls = {"count": 0}
+
+    def fake_run(*args, **kwargs):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise subprocess.TimeoutExpired(cmd="claude", timeout=120)
+        return _fake_completed_process({"ok": True})
+
+    monkeypatch.setattr(claude_client.subprocess, "run", fake_run)
+
+    result = claude_client.call_claude("prompt", {"type": "object"})
+
+    assert result == {"ok": True}
+    assert calls["count"] == 2
+
+
+def test_call_claude_raises_after_two_failures(monkeypatch):
+    monkeypatch.setattr(
+        claude_client.subprocess,
+        "run",
+        lambda *a, **k: _fake_completed_process("boom", is_error=True),
+    )
+
+    with pytest.raises(claude_client.ClaudeCLIError):
+        claude_client.call_claude("prompt", {"type": "object"})
+
+
+def test_ask_questions_builds_prompt_and_delegates_to_call_claude(monkeypatch):
+    captured = {}
+
+    def fake_call_claude(prompt, schema, timeout=120):
+        captured["prompt"] = prompt
+        captured["schema"] = schema
+        return {"needs_weather": False, "location_prompt": None, "date_prompt": None, "questions": []}
+
+    monkeypatch.setattr(claude_client, "call_claude", fake_call_claude)
+
+    items = [{"id": 1, "category": "Blazer"}]
+    result = claude_client.ask_questions("dinner tonight", items, [])
+
+    assert result["questions"] == []
+    assert "dinner tonight" in captured["prompt"]
+    assert captured["schema"] is claude_client.schemas.QUESTIONS_SCHEMA
+
+
+def test_ask_outfits_builds_prompt_and_delegates_to_call_claude(monkeypatch):
+    captured = {}
+
+    def fake_call_claude(prompt, schema, timeout=120):
+        captured["prompt"] = prompt
+        captured["schema"] = schema
+        return {"options": []}
+
+    monkeypatch.setattr(claude_client, "call_claude", fake_call_claude)
+
+    items = [{"id": 1, "category": "Blazer", "color": "green", "brand": "Ann Taylor", "fit_notes": "fitted"}]
+    qna = [{"question": "Where?", "answer": "Austin"}]
+    weather = {"kind": "forecast", "days": []}
+
+    result = claude_client.ask_outfits("business trip", qna, weather, items, [])
+
+    assert result == {"options": []}
+    assert "business trip" in captured["prompt"]
+    assert "Austin" in captured["prompt"]
+    assert "id=1" in captured["prompt"]
+    assert captured["schema"] is claude_client.schemas.OUTFITS_SCHEMA
+
+
+def test_ask_outfits_handles_missing_weather(monkeypatch):
+    monkeypatch.setattr(claude_client, "call_claude", lambda prompt, schema, timeout=120: {"options": []})
+
+    result = claude_client.ask_outfits("casual day", [], None, [], [])
+
+    assert result == {"options": []}
