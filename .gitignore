@@ -5,3 +5,4 @@ __pycache__/
 venv/
 data/history.json
 data/settings.json
+.superpowers/
