@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -28,6 +28,15 @@ class OutfitsRequest(BaseModel):
     location: str | None = None
     date_start: str | None = None
     date_end: str | None = None
+
+
+class SelectRequest(BaseModel):
+    scenario: str
+    qna: list[QnaItem] = []
+    weather: dict | None = None
+    options: list[dict]
+    selected_option_id: int | None = None
+    note: str | None = None
 
 
 def create_app(base_dir: Path) -> FastAPI:
@@ -100,6 +109,17 @@ def create_app(base_dir: Path) -> FastAPI:
             raise HTTPException(status_code=502, detail=str(error))
 
         return {"weather": weather_payload, "options": result["options"]}
+
+    @app.post("/api/select")
+    def post_select(req: SelectRequest):
+        entry = req.model_dump()
+        entry["timestamp"] = datetime.now(timezone.utc).isoformat()
+        history_store.append_history(data_dir / "history.json", entry)
+        return {"ok": True}
+
+    @app.get("/api/history")
+    def get_history():
+        return list(reversed(history_store.load_history(data_dir / "history.json")))
 
     # --- future tasks insert new @app.get/@app.post routes above this line ---
 
