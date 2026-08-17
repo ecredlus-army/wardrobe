@@ -155,9 +155,39 @@ Pytest unit tests:
 Manual end-to-end pass through the running app: one day-to-day scenario
 (no weather expected) and one trip scenario (weather path exercised).
 
+## Cross-platform (macOS + Windows)
+
+The app must run unmodified on both, since the whole `wardrobe_app` folder
+gets copied to a Windows laptop later (direct copy — zip/drive, not git
+clone; one machine runs it at a time, data folder travels with it).
+
+- `claude_client.py` invokes the CLI via `subprocess.run([...])` with an
+  argument list (never `shell=True`, never a hand-built shell string) — this
+  sidesteps bash-vs-cmd/PowerShell quoting differences entirely.
+- All filesystem paths use `pathlib.Path`, built from the app's own base
+  directory — no hardcoded `/`-style paths, no assumptions about the OS
+  path separator.
+- Images are served through FastAPI's `StaticFiles` mount, so the frontend
+  only ever addresses them as URL paths (`/images/item01_worn.jpg`), which
+  are forward-slash by spec regardless of host OS — the existing
+  forward-slash paths in `wardrobe.json` need no conversion.
+- Each machine needs its own independent install: Python 3.10+, the
+  `claude` CLI on PATH, and its own Claude Code login. The local CLI
+  session is per-machine and is not part of what gets copied.
+- `.venv/` (or `venv/`) is platform-specific and must NOT be copied to
+  Windows — recreate it there from `requirements.txt`. Already covered by
+  `.gitignore`; call this out explicitly in the README's transfer note.
+- `README.md` gives setup steps for both platforms side by side (macOS:
+  `python3 -m venv .venv && source .venv/bin/activate`; Windows:
+  `python -m venv .venv` then `.venv\Scripts\activate`), converging on the
+  same `pip install -r requirements.txt` and
+  `uvicorn backend.main:app --reload` commands.
+
 ## Version control
 
-Project is now a git repo (`git init` in `wardrobe_app/`). `data/history.json`
-and `data/settings.json` are gitignored (personal, machine-generated,
-regenerate over time); `data/wardrobe.json` and the wardrobe photos remain
-tracked as the source inventory.
+Project is a git repo (`git init` in `wardrobe_app/`) for local history
+only — no remote, since the transfer to the Windows laptop is a direct
+folder copy rather than a clone/pull. `data/history.json` and
+`data/settings.json` are gitignored (personal, machine-generated, and
+confirmed to travel with the folder copy regardless); `data/wardrobe.json`
+and the wardrobe photos remain tracked as the source inventory.
