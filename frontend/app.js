@@ -1,5 +1,6 @@
 const app = document.getElementById("app");
 const navPlan = document.getElementById("nav-plan");
+const navWardrobe = document.getElementById("nav-wardrobe");
 const navHistory = document.getElementById("nav-history");
 
 const state = {
@@ -21,7 +22,7 @@ async function fetchJSON(url, options) {
 }
 
 function setActiveNav(button) {
-  [navPlan, navHistory].forEach((b) => b.classList.toggle("active", b === button));
+  [navPlan, navWardrobe, navHistory].forEach((b) => b.classList.toggle("active", b === button));
 }
 
 // Guards against overlapping renders: every user-initiated action (a nav
@@ -202,7 +203,24 @@ function renderScenarioForm() {
     }
   };
 
-  app.append(heading, label, textarea, document.createElement("br"), button);
+  const quickButton = document.createElement("button");
+  quickButton.className = "link";
+  quickButton.textContent = "Just tell me what to wear today →";
+  quickButton.onclick = async () => {
+    const token = beginRender();
+    setBusy(quickButton, "Thinking…");
+    try {
+      state.scenario = "A normal day today.";
+      await submitOutfitsRequest([], { needs_weather: false }, token);
+    } catch (error) {
+      if (!isCurrent(token)) return;
+      renderError(error.message);
+    } finally {
+      clearBusy(quickButton);
+    }
+  };
+
+  app.append(heading, label, textarea, document.createElement("br"), button, quickButton);
   animateIn();
   textarea.focus();
 }
@@ -559,7 +577,121 @@ async function renderHistoryScreen() {
   }
 }
 
+const WARDROBE_DETAIL_FIELDS = [
+  ["brand", "Brand"],
+  ["color", "Color"],
+  ["size", "Size"],
+  ["fabric", "Fabric"],
+  ["fit_notes", "Fit"],
+  ["closure", "Closure"],
+  ["pockets", "Pockets"],
+  ["lining", "Lining"],
+  ["flags", "Notes"],
+];
+
+async function renderWardrobeScreen() {
+  const token = beginRender();
+  setActiveNav(navWardrobe);
+  app.innerHTML = "";
+  try {
+    await ensureWardrobeLoaded();
+    if (!isCurrent(token)) return;
+    renderWardrobeGrid();
+  } catch (error) {
+    if (!isCurrent(token)) return;
+    renderError(error.message);
+  }
+}
+
+function renderWardrobeGrid() {
+  app.innerHTML = "";
+
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = "Your wardrobe";
+  app.appendChild(heading);
+
+  const byCategory = new Map();
+  state.wardrobeById.forEach((item) => {
+    const list = byCategory.get(item.category) || [];
+    list.push(item);
+    byCategory.set(item.category, list);
+  });
+
+  [...byCategory.keys()].sort().forEach((category) => {
+    const section = document.createElement("div");
+    section.className = "wardrobe-section";
+
+    const sectionTitle = document.createElement("p");
+    sectionTitle.className = "eyebrow";
+    sectionTitle.textContent = `${category} (${byCategory.get(category).length})`;
+    section.appendChild(sectionTitle);
+
+    const grid = document.createElement("div");
+    grid.className = "wardrobe-grid";
+    byCategory.get(category).forEach((item) => {
+      const tile = document.createElement("button");
+      tile.className = "wardrobe-tile";
+      const img = document.createElement("img");
+      img.src = `/${item.images.hang || item.images.worn}`;
+      img.alt = `${item.category} (${item.color || "unknown color"})`;
+      const caption = document.createElement("span");
+      caption.textContent = item.color || item.category;
+      tile.append(img, caption);
+      tile.onclick = () => renderWardrobeItemDetail(item);
+      grid.appendChild(tile);
+    });
+    section.appendChild(grid);
+    app.appendChild(section);
+  });
+
+  animateIn();
+}
+
+function renderWardrobeItemDetail(item) {
+  app.innerHTML = "";
+
+  const back = document.createElement("button");
+  back.className = "link";
+  back.textContent = "← Back to wardrobe";
+  back.onclick = renderWardrobeGrid;
+  app.appendChild(back);
+
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = `${item.category}${item.color ? ` — ${item.color}` : ""}`;
+  app.appendChild(heading);
+
+  const photos = document.createElement("div");
+  photos.className = "carousel-photos";
+  ["worn", "hang", "tag"].forEach((key) => {
+    const path = item.images[key];
+    if (!path) return;
+    const img = document.createElement("img");
+    img.src = `/${path}`;
+    img.alt = `${item.category} — ${key}`;
+    photos.appendChild(img);
+  });
+  app.appendChild(photos);
+
+  const list = document.createElement("dl");
+  list.className = "wardrobe-detail-list";
+  WARDROBE_DETAIL_FIELDS.forEach(([key, label]) => {
+    const value = item[key];
+    if (!value) return;
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    list.append(dt, dd);
+  });
+  app.appendChild(list);
+
+  animateIn();
+}
+
 navPlan.onclick = renderPlanScreen;
+navWardrobe.onclick = renderWardrobeScreen;
 navHistory.onclick = renderHistoryScreen;
 
 renderPlanScreen();

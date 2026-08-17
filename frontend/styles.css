@@ -291,6 +291,7 @@ button.ghost:disabled {
 }
 
 button.link {
+  display: block;
   background: none;
   border: none;
   color: var(--ink-soft);
@@ -300,6 +301,7 @@ button.link {
   text-underline-offset: 3px;
   text-decoration-color: transparent;
   padding: 0.4rem 0;
+  margin-top: 0.9rem;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
@@ -529,6 +531,63 @@ button.link.is-busy::after {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--border);
+}
+
+/* ---------- Wardrobe browser ---------- */
+
+.wardrobe-section {
+  margin-bottom: 1.75rem;
+}
+
+.wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.7rem;
+}
+
+.wardrobe-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.wardrobe-tile:hover {
+  border-color: var(--accent-a);
+  transform: translateY(-2px);
+}
+
+.wardrobe-tile img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.wardrobe-detail-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  margin: 1.5rem 0 0;
+}
+
+.wardrobe-detail-list dt {
+  font-weight: 700;
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+}
+
+.wardrobe-detail-list dd {
+  margin: 0;
+  color: var(--ink);
 }
 
 /* ---------- History ---------- */
