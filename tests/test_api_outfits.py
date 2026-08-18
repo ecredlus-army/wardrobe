@@ -1,21 +1,15 @@
-import json
 from datetime import date
 
 from fastapi.testclient import TestClient
 
 from backend import claude_client, weather
-from backend.main import create_app
+from tests.conftest import make_app
+
+WARDROBE = [{"id": 1, "category": "Blazer"}]
 
 
 def _make_app(tmp_path, settings=None):
-    (tmp_path / "images").mkdir()
-    (tmp_path / "frontend").mkdir()
-    (tmp_path / "frontend" / "index.html").write_text("<html></html>")
-    (tmp_path / "data").mkdir()
-    (tmp_path / "data" / "wardrobe.json").write_text(json.dumps([{"id": 1, "category": "Blazer"}]))
-    if settings is not None:
-        (tmp_path / "data" / "settings.json").write_text(json.dumps(settings))
-    return create_app(tmp_path)
+    return make_app(tmp_path, wardrobe=WARDROBE, settings=settings)
 
 
 def test_post_questions_returns_claude_result(tmp_path, monkeypatch):

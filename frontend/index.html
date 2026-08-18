@@ -19,11 +19,14 @@
         <h1>Outfit&nbsp;Planner</h1>
         <p class="tagline">Dress for whatever&rsquo;s next.</p>
       </div>
-      <nav class="tabs" aria-label="Sections">
-        <button id="nav-plan" class="tab active">Plan an outfit</button>
-        <button id="nav-wardrobe" class="tab">Wardrobe</button>
-        <button id="nav-history" class="tab">History</button>
-      </nav>
+      <div class="header-right">
+        <select id="profile-switcher" class="profile-switcher" aria-label="Active profile"></select>
+        <nav class="tabs" aria-label="Sections">
+          <button id="nav-plan" class="tab active">Plan an outfit</button>
+          <button id="nav-wardrobe" class="tab">Wardrobe</button>
+          <button id="nav-history" class="tab">History</button>
+        </nav>
+      </div>
     </header>
     <main id="app"></main>
   </div>

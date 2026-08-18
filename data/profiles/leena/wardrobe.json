@@ -14,21 +14,21 @@
     "fit_notes": "Fitted, hits at hip",
     "flags": "Size not visible on tag photo",
     "images": {
-      "hang": "images/item01_hang.jpg",
-      "tag": "images/item01_tag.jpg",
-      "worn": "images/item01_worn.jpg"
+      "hang": "images/leena/item01_hang.jpg",
+      "tag": "images/leena/item01_tag.jpg",
+      "worn": "images/leena/item01_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1638.heic",
-      "tag": "original/IMG_1639.heic",
-      "worn": "original/IMG_1640.heic"
+      "hang": "original/leena/IMG_1638.heic",
+      "tag": "original/leena/IMG_1639.heic",
+      "worn": "original/leena/IMG_1640.heic"
     },
     "dry_clean_only": false
   },
   {
     "id": 2,
     "category": "Blazer",
-    "brand": null,
+    "brand": "Loft",
     "color": "Heather gray",
     "closure": "Single button, notched lapel",
     "pockets": "2 welt pockets",
@@ -40,14 +40,14 @@
     "fit_notes": "Cropped length, fitted",
     "flags": "Brand not visible on tag or hang photo",
     "images": {
-      "hang": "images/item02_hang.jpg",
-      "tag": "images/item02_tag.jpg",
-      "worn": "images/item02_worn.jpg"
+      "hang": "images/leena/item02_hang.jpg",
+      "tag": "images/leena/item02_tag.jpg",
+      "worn": "images/leena/item02_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1641.heic",
-      "tag": "original/IMG_1642.heic",
-      "worn": "original/IMG_1643.heic"
+      "hang": "original/leena/IMG_1641.heic",
+      "tag": "original/leena/IMG_1642.heic",
+      "worn": "original/leena/IMG_1643.heic"
     },
     "dry_clean_only": true
   },
@@ -66,14 +66,14 @@
     "fit_notes": "Fitted, hits at hip",
     "flags": null,
     "images": {
-      "hang": "images/item03_hang.jpg",
-      "tag": "images/item03_tag.jpg",
-      "worn": "images/item03_worn.jpg"
+      "hang": "images/leena/item03_hang.jpg",
+      "tag": "images/leena/item03_tag.jpg",
+      "worn": "images/leena/item03_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1644.heic",
-      "tag": "original/IMG_1645.heic",
-      "worn": "original/IMG_1646.heic"
+      "hang": "original/leena/IMG_1644.heic",
+      "tag": "original/leena/IMG_1645.heic",
+      "worn": "original/leena/IMG_1646.heic"
     },
     "dry_clean_only": false
   },
@@ -92,14 +92,14 @@
     "fit_notes": "Fitted, hits at hip",
     "flags": "Size and fabric content not captured (tag angle showed only style code)",
     "images": {
-      "hang": "images/item04_hang.jpg",
-      "tag": "images/item04_tag.jpg",
-      "worn": "images/item04_worn.jpg"
+      "hang": "images/leena/item04_hang.jpg",
+      "tag": "images/leena/item04_tag.jpg",
+      "worn": "images/leena/item04_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1647.heic",
-      "tag": "original/IMG_1648.heic",
-      "worn": "original/IMG_1649.heic"
+      "hang": "original/leena/IMG_1647.heic",
+      "tag": "original/leena/IMG_1648.heic",
+      "worn": "original/leena/IMG_1649.heic"
     },
     "dry_clean_only": false
   },
@@ -118,14 +118,14 @@
     "fit_notes": "True to body, hem at hip",
     "flags": "Brand inferred (not directly visible); fabric/size not captured",
     "images": {
-      "hang": "images/item05_hang.jpg",
-      "tag": "images/item05_tag.jpg",
-      "worn": "images/item05_worn.jpg"
+      "hang": "images/leena/item05_hang.jpg",
+      "tag": "images/leena/item05_tag.jpg",
+      "worn": "images/leena/item05_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1650.heic",
-      "tag": "original/IMG_1651.heic",
-      "worn": "original/IMG_1652.heic"
+      "hang": "original/leena/IMG_1650.heic",
+      "tag": "original/leena/IMG_1651.heic",
+      "worn": "original/leena/IMG_1652.heic"
     },
     "dry_clean_only": false
   },
@@ -144,14 +144,14 @@
     "fit_notes": "Relaxed, unstructured shoulder",
     "flags": "Size and fabric content not captured",
     "images": {
-      "hang": "images/item06_hang.jpg",
-      "tag": "images/item06_tag.jpg",
-      "worn": "images/item06_worn.jpg"
+      "hang": "images/leena/item06_hang.jpg",
+      "tag": "images/leena/item06_tag.jpg",
+      "worn": "images/leena/item06_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1653.heic",
-      "tag": "original/IMG_1654.heic",
-      "worn": "original/IMG_1655.heic"
+      "hang": "original/leena/IMG_1653.heic",
+      "tag": "original/leena/IMG_1654.heic",
+      "worn": "original/leena/IMG_1655.heic"
     },
     "dry_clean_only": false
   },
@@ -170,14 +170,14 @@
     "fit_notes": "Fitted, hits at hip",
     "flags": "Size and fabric content not captured (tag photo showed only lot code)",
     "images": {
-      "hang": "images/item07_hang.jpg",
-      "tag": "images/item07_tag.jpg",
-      "worn": "images/item07_worn.jpg"
+      "hang": "images/leena/item07_hang.jpg",
+      "tag": "images/leena/item07_tag.jpg",
+      "worn": "images/leena/item07_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1656.heic",
-      "tag": "original/IMG_1657.heic",
-      "worn": "original/IMG_1658.heic"
+      "hang": "original/leena/IMG_1656.heic",
+      "tag": "original/leena/IMG_1657.heic",
+      "worn": "original/leena/IMG_1658.heic"
     },
     "dry_clean_only": false
   },
@@ -196,14 +196,14 @@
     "fit_notes": "Cropped, tapered leg",
     "flags": "Brand inferred; size not captured",
     "images": {
-      "hang": "images/item08_hang.jpg",
-      "tag": "images/item08_tag.jpg",
-      "worn": "images/item08_worn.jpg"
+      "hang": "images/leena/item08_hang.jpg",
+      "tag": "images/leena/item08_tag.jpg",
+      "worn": "images/leena/item08_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1659.heic",
-      "tag": "original/IMG_1660.heic",
-      "worn": "original/IMG_1661.heic"
+      "hang": "original/leena/IMG_1659.heic",
+      "tag": "original/leena/IMG_1660.heic",
+      "worn": "original/leena/IMG_1661.heic"
     },
     "dry_clean_only": false
   },
@@ -222,14 +222,14 @@
     "fit_notes": "Cropped, tapered leg",
     "flags": "Brand inferred; exact fabric % blurry",
     "images": {
-      "hang": "images/item09_hang.jpg",
-      "tag": "images/item09_tag.jpg",
-      "worn": "images/item09_worn.jpg"
+      "hang": "images/leena/item09_hang.jpg",
+      "tag": "images/leena/item09_tag.jpg",
+      "worn": "images/leena/item09_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1662.heic",
-      "tag": "original/IMG_1663.heic",
-      "worn": "original/IMG_1664.heic"
+      "hang": "original/leena/IMG_1662.heic",
+      "tag": "original/leena/IMG_1663.heic",
+      "worn": "original/leena/IMG_1664.heic"
     },
     "dry_clean_only": false
   },
@@ -248,14 +248,14 @@
     "fit_notes": "Tapered, cropped",
     "flags": "Fabric % partially legible only",
     "images": {
-      "hang": "images/item10_hang.jpg",
-      "tag": "images/item10_tag.jpg",
-      "worn": "images/item10_worn.jpg"
+      "hang": "images/leena/item10_hang.jpg",
+      "tag": "images/leena/item10_tag.jpg",
+      "worn": "images/leena/item10_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1665.heic",
-      "tag": "original/IMG_1666.heic",
-      "worn": "original/IMG_1667.heic"
+      "hang": "original/leena/IMG_1665.heic",
+      "tag": "original/leena/IMG_1666.heic",
+      "worn": "original/leena/IMG_1667.heic"
     },
     "dry_clean_only": false
   },
@@ -274,14 +274,14 @@
     "fit_notes": "Straight leg, full length",
     "flags": null,
     "images": {
-      "hang": "images/item11_hang.jpg",
-      "tag": "images/item11_tag.jpg",
-      "worn": "images/item11_worn.jpg"
+      "hang": "images/leena/item11_hang.jpg",
+      "tag": "images/leena/item11_tag.jpg",
+      "worn": "images/leena/item11_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1668.heic",
-      "tag": "original/IMG_1669.heic",
-      "worn": "original/IMG_1671.heic"
+      "hang": "original/leena/IMG_1668.heic",
+      "tag": "original/leena/IMG_1669.heic",
+      "worn": "original/leena/IMG_1671.heic"
     },
     "dry_clean_only": false
   },
@@ -300,14 +300,14 @@
     "fit_notes": "Cropped, tapered",
     "flags": "Fabric % partially cut off in tag photo",
     "images": {
-      "hang": "images/item12_hang.jpg",
-      "tag": "images/item12_tag.jpg",
-      "worn": "images/item12_worn.jpg"
+      "hang": "images/leena/item12_hang.jpg",
+      "tag": "images/leena/item12_tag.jpg",
+      "worn": "images/leena/item12_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1672.heic",
-      "tag": "original/IMG_1673.heic",
-      "worn": "original/IMG_1674.heic"
+      "hang": "original/leena/IMG_1672.heic",
+      "tag": "original/leena/IMG_1673.heic",
+      "worn": "original/leena/IMG_1674.heic"
     },
     "dry_clean_only": false
   },
@@ -326,14 +326,14 @@
     "fit_notes": "Straight leg, full length",
     "flags": "Fabric content not captured (blocked by hand in photo)",
     "images": {
-      "hang": "images/item13_hang.jpg",
-      "tag": "images/item13_tag.jpg",
-      "worn": "images/item13_worn.jpg"
+      "hang": "images/leena/item13_hang.jpg",
+      "tag": "images/leena/item13_tag.jpg",
+      "worn": "images/leena/item13_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1675.heic",
-      "tag": "original/IMG_1676.heic",
-      "worn": "original/IMG_1677.heic"
+      "hang": "original/leena/IMG_1675.heic",
+      "tag": "original/leena/IMG_1676.heic",
+      "worn": "original/leena/IMG_1677.heic"
     },
     "dry_clean_only": false
   },
@@ -352,14 +352,14 @@
     "fit_notes": "Cropped, tapered",
     "flags": "Fabric content not captured (blocked by hand in photo)",
     "images": {
-      "hang": "images/item14_hang.jpg",
-      "tag": "images/item14_tag.jpg",
-      "worn": "images/item14_worn.jpg"
+      "hang": "images/leena/item14_hang.jpg",
+      "tag": "images/leena/item14_tag.jpg",
+      "worn": "images/leena/item14_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1678.heic",
-      "tag": "original/IMG_1679.heic",
-      "worn": "original/IMG_1680.heic"
+      "hang": "original/leena/IMG_1678.heic",
+      "tag": "original/leena/IMG_1679.heic",
+      "worn": "original/leena/IMG_1680.heic"
     },
     "dry_clean_only": false
   },
@@ -378,14 +378,14 @@
     "fit_notes": "Cropped, tapered",
     "flags": "Brand and fabric content not visible in either photo",
     "images": {
-      "hang": "images/item15_hang.jpg",
-      "tag": "images/item15_tag.jpg",
-      "worn": "images/item15_worn.jpg"
+      "hang": "images/leena/item15_hang.jpg",
+      "tag": "images/leena/item15_tag.jpg",
+      "worn": "images/leena/item15_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1681.heic",
-      "tag": "original/IMG_1682.heic",
-      "worn": "original/IMG_1683.heic"
+      "hang": "original/leena/IMG_1681.heic",
+      "tag": "original/leena/IMG_1682.heic",
+      "worn": "original/leena/IMG_1683.heic"
     },
     "dry_clean_only": false
   },
@@ -404,14 +404,14 @@
     "fit_notes": "Relaxed fit, elastic cuffs",
     "flags": "Fabric content not captured (tag photo showed only style code)",
     "images": {
-      "hang": "images/item16_hang.jpg",
-      "tag": "images/item16_tag.jpg",
-      "worn": "images/item16_worn.jpg"
+      "hang": "images/leena/item16_hang.jpg",
+      "tag": "images/leena/item16_tag.jpg",
+      "worn": "images/leena/item16_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1684.heic",
-      "tag": "original/IMG_1685.heic",
-      "worn": "original/IMG_1686.heic"
+      "hang": "original/leena/IMG_1684.heic",
+      "tag": "original/leena/IMG_1685.heic",
+      "worn": "original/leena/IMG_1686.heic"
     },
     "dry_clean_only": false
   },
@@ -430,14 +430,14 @@
     "fit_notes": "Relaxed, dropped shoulder",
     "flags": "Brand inferred (not directly visible)",
     "images": {
-      "hang": "images/item17_hang.jpg",
-      "tag": "images/item17_tag.jpg",
-      "worn": "images/item17_worn.jpg"
+      "hang": "images/leena/item17_hang.jpg",
+      "tag": "images/leena/item17_tag.jpg",
+      "worn": "images/leena/item17_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1687.heic",
-      "tag": "original/IMG_1688.heic",
-      "worn": "original/IMG_1689.heic"
+      "hang": "original/leena/IMG_1687.heic",
+      "tag": "original/leena/IMG_1688.heic",
+      "worn": "original/leena/IMG_1689.heic"
     },
     "dry_clean_only": false
   },
@@ -456,13 +456,13 @@
     "fit_notes": "Relaxed, curved hem",
     "flags": "NEEDS RESHOOT: no tag photo captured for this item (only hang + worn taken)",
     "images": {
-      "hang": "images/item18_hang.jpg",
+      "hang": "images/leena/item18_hang.jpg",
       "tag": null,
-      "worn": "images/item18_worn.jpg"
+      "worn": "images/leena/item18_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1690.heic",
-      "worn": "original/IMG_1691.heic"
+      "hang": "original/leena/IMG_1690.heic",
+      "worn": "original/leena/IMG_1691.heic"
     },
     "dry_clean_only": false
   },
@@ -481,14 +481,14 @@
     "fit_notes": "Classic tee fit",
     "flags": "Brand and fabric content not visible in tag photo",
     "images": {
-      "hang": "images/item19_hang.jpg",
-      "tag": "images/item19_tag.jpg",
-      "worn": "images/item19_worn.jpg"
+      "hang": "images/leena/item19_hang.jpg",
+      "tag": "images/leena/item19_tag.jpg",
+      "worn": "images/leena/item19_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1692.heic",
-      "tag": "original/IMG_1693.heic",
-      "worn": "original/IMG_1694.heic"
+      "hang": "original/leena/IMG_1692.heic",
+      "tag": "original/leena/IMG_1693.heic",
+      "worn": "original/leena/IMG_1694.heic"
     },
     "dry_clean_only": false
   },
@@ -507,14 +507,14 @@
     "fit_notes": "Relaxed, curved hem",
     "flags": "Fabric content not captured (tag photo showed only care symbols)",
     "images": {
-      "hang": "images/item20_hang.jpg",
-      "tag": "images/item20_tag.jpg",
-      "worn": "images/item20_worn.jpg"
+      "hang": "images/leena/item20_hang.jpg",
+      "tag": "images/leena/item20_tag.jpg",
+      "worn": "images/leena/item20_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1695.heic",
-      "tag": "original/IMG_1696.heic",
-      "worn": "original/IMG_1697.heic"
+      "hang": "original/leena/IMG_1695.heic",
+      "tag": "original/leena/IMG_1696.heic",
+      "worn": "original/leena/IMG_1697.heic"
     },
     "dry_clean_only": false
   },
@@ -533,14 +533,14 @@
     "fit_notes": "Relaxed, gathered shoulders",
     "flags": "Brand inferred; fabric content not captured",
     "images": {
-      "hang": "images/item21_hang.jpg",
-      "tag": "images/item21_tag.jpg",
-      "worn": "images/item21_worn.jpg"
+      "hang": "images/leena/item21_hang.jpg",
+      "tag": "images/leena/item21_tag.jpg",
+      "worn": "images/leena/item21_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1698.heic",
-      "tag": "original/IMG_1699.heic",
-      "worn": "original/IMG_1700.heic"
+      "hang": "original/leena/IMG_1698.heic",
+      "tag": "original/leena/IMG_1699.heic",
+      "worn": "original/leena/IMG_1700.heic"
     },
     "dry_clean_only": false
   },
@@ -559,14 +559,14 @@
     "fit_notes": "Relaxed, dolman-style sleeves, curved hem",
     "flags": "Brand inferred; fabric content not captured",
     "images": {
-      "hang": "images/item22_hang.jpg",
-      "tag": "images/item22_tag.jpg",
-      "worn": "images/item22_worn.jpg"
+      "hang": "images/leena/item22_hang.jpg",
+      "tag": "images/leena/item22_tag.jpg",
+      "worn": "images/leena/item22_worn.jpg"
     },
     "original_files": {
-      "hang": "original/IMG_1701.heic",
-      "tag": "original/IMG_1702.heic",
-      "worn": "original/IMG_1703.heic"
+      "hang": "original/leena/IMG_1701.heic",
+      "tag": "original/leena/IMG_1702.heic",
+      "worn": "original/leena/IMG_1703.heic"
     },
     "dry_clean_only": false
   }

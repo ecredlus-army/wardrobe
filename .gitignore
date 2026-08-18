@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
-data/history.json
-data/settings.json
+data/current_profile.json
+data/profiles/*/history.json
+data/profiles/*/settings.json
 .superpowers/

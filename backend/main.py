@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import claude_client, history_store, settings_store, wardrobe_store, weather
+from . import claude_client, history_store, profile_store, settings_store, wardrobe_store, weather
 
 
 class SettingsRequest(BaseModel):
@@ -45,6 +45,10 @@ class FavoriteRequest(BaseModel):
     favorite: bool
 
 
+class ProfileRequest(BaseModel):
+    profile: str
+
+
 class WardrobeItemUpdate(BaseModel):
     category: str | None = None
     brand: str | None = None
@@ -63,8 +67,23 @@ class WardrobeItemUpdate(BaseModel):
 
 def create_app(base_dir: Path) -> FastAPI:
     app = FastAPI()
-    data_dir = base_dir / "data"
-    data_dir.mkdir(parents=True, exist_ok=True)
+    data_root = base_dir / "data"
+    data_root.mkdir(parents=True, exist_ok=True)
+
+    # Multi-profile support: each profile (e.g. "leena", "eric") has its own
+    # wardrobe/settings/history under data/profiles/<id>/. This is a local,
+    # single-user-at-a-time app -- not a hosted multi-tenant service -- so
+    # "current profile" is a single piece of server-side state you switch
+    # via a picker, rather than a parameter threaded through every request.
+    def current_profile_id() -> str:
+        return profile_store.load_current_profile(
+            data_root / "current_profile.json", profile_store.load_profiles(data_root / "profiles.json")
+        )
+
+    def profile_dir() -> Path:
+        d = data_root / "profiles" / current_profile_id()
+        d.mkdir(parents=True, exist_ok=True)
+        return d
 
     # StaticFiles serves index.html/styles.css/app.js with no Cache-Control
     # header, so browsers apply their own heuristic caching and can keep
@@ -84,23 +103,39 @@ def create_app(base_dir: Path) -> FastAPI:
     def health():
         return {"status": "ok"}
 
+    @app.get("/api/profiles")
+    def get_profiles():
+        return profile_store.load_profiles(data_root / "profiles.json")
+
+    @app.get("/api/profile")
+    def get_profile():
+        return {"profile": current_profile_id()}
+
+    @app.post("/api/profile")
+    def post_profile(req: ProfileRequest):
+        valid_ids = {profile["id"] for profile in profile_store.load_profiles(data_root / "profiles.json")}
+        if req.profile not in valid_ids:
+            raise HTTPException(status_code=404, detail=f"No profile '{req.profile}'")
+        profile_store.save_current_profile(data_root / "current_profile.json", req.profile)
+        return {"profile": req.profile}
+
     @app.get("/api/wardrobe")
     def get_wardrobe():
-        return wardrobe_store.load_wardrobe(data_dir / "wardrobe.json")
+        return wardrobe_store.load_wardrobe(profile_dir() / "wardrobe.json")
 
     @app.patch("/api/wardrobe/{item_id}")
     def patch_wardrobe_item(item_id: int, req: WardrobeItemUpdate):
         # exclude_unset (not exclude_none): a field explicitly sent as null clears it,
         # but a field the client never mentioned is left untouched.
         updates = req.model_dump(exclude_unset=True)
-        updated = wardrobe_store.update_item(data_dir / "wardrobe.json", item_id, updates)
+        updated = wardrobe_store.update_item(profile_dir() / "wardrobe.json", item_id, updates)
         if updated is None:
             raise HTTPException(status_code=404, detail=f"No wardrobe item with id {item_id}")
         return updated
 
     @app.get("/api/settings")
     def get_settings():
-        return settings_store.load_settings(data_dir / "settings.json")
+        return settings_store.load_settings(profile_dir() / "settings.json")
 
     @app.post("/api/settings")
     def post_settings(req: SettingsRequest):
@@ -108,12 +143,12 @@ def create_app(base_dir: Path) -> FastAPI:
             geo = weather.geocode(req.home_location)
         except weather.WeatherError as error:
             raise HTTPException(status_code=400, detail=str(error))
-        return settings_store.save_settings(data_dir / "settings.json", geo["name"], geo["lat"], geo["lon"])
+        return settings_store.save_settings(profile_dir() / "settings.json", geo["name"], geo["lat"], geo["lon"])
 
     @app.post("/api/questions")
     def post_questions(req: ScenarioRequest):
-        items = wardrobe_store.load_wardrobe(data_dir / "wardrobe.json")
-        history = history_store.load_history(data_dir / "history.json")
+        items = wardrobe_store.load_wardrobe(profile_dir() / "wardrobe.json")
+        history = history_store.load_history(profile_dir() / "history.json")
         try:
             return claude_client.ask_questions(req.scenario, items, history)
         except claude_client.ClaudeCLIError as error:
@@ -121,8 +156,8 @@ def create_app(base_dir: Path) -> FastAPI:
 
     @app.post("/api/outfits")
     def post_outfits(req: OutfitsRequest):
-        items = wardrobe_store.load_wardrobe(data_dir / "wardrobe.json")
-        history = history_store.load_history(data_dir / "history.json")
+        items = wardrobe_store.load_wardrobe(profile_dir() / "wardrobe.json")
+        history = history_store.load_history(profile_dir() / "history.json")
         weather_payload = None
 
         if req.needs_weather and req.location and req.date_start and req.date_end:
@@ -138,7 +173,7 @@ def create_app(base_dir: Path) -> FastAPI:
             except weather.WeatherError as error:
                 weather_payload = {"error": str(error)}
         elif not req.needs_weather:
-            settings = settings_store.load_settings(data_dir / "settings.json")
+            settings = settings_store.load_settings(profile_dir() / "settings.json")
             if settings:
                 try:
                     today = date.today()
@@ -182,23 +217,23 @@ def create_app(base_dir: Path) -> FastAPI:
         entry["id"] = uuid.uuid4().hex[:12]
         entry["timestamp"] = datetime.now(timezone.utc).isoformat()
         entry["favorite"] = False
-        history_store.append_history(data_dir / "history.json", entry)
+        history_store.append_history(profile_dir() / "history.json", entry)
         return {"ok": True, "entry": entry}
 
     @app.get("/api/history")
     def get_history():
-        return list(reversed(history_store.load_history(data_dir / "history.json")))
+        return list(reversed(history_store.load_history(profile_dir() / "history.json")))
 
     @app.post("/api/history/{entry_id}/favorite")
     def post_history_favorite(entry_id: str, req: FavoriteRequest):
-        updated = history_store.set_favorite(data_dir / "history.json", entry_id, req.favorite)
+        updated = history_store.set_favorite(profile_dir() / "history.json", entry_id, req.favorite)
         if updated is None:
             raise HTTPException(status_code=404, detail=f"No history entry with id '{entry_id}'")
         return updated
 
     @app.get("/api/favorites")
     def get_favorites():
-        history = history_store.load_history(data_dir / "history.json")
+        history = history_store.load_history(profile_dir() / "history.json")
         return list(reversed([entry for entry in history if entry.get("favorite")]))
 
     # --- future tasks insert new @app.get/@app.post routes above this line ---

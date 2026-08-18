@@ -12,29 +12,22 @@ import subprocess
 from fastapi.testclient import TestClient
 
 from backend import claude_client
-from backend.main import create_app
+from tests.conftest import make_app
+
+WARDROBE = [
+    {
+        "id": 1,
+        "category": "Blazer",
+        "color": "navy",
+        "brand": "Ann Taylor",
+        "fit_notes": "fitted",
+        "images": {"hang": "images/1_hang.jpg", "worn": "images/1_worn.jpg", "tag": "images/1_tag.jpg"},
+    }
+]
 
 
 def _make_app(tmp_path):
-    (tmp_path / "images").mkdir()
-    (tmp_path / "frontend").mkdir()
-    (tmp_path / "frontend" / "index.html").write_text("<html></html>")
-    (tmp_path / "data").mkdir()
-    (tmp_path / "data" / "wardrobe.json").write_text(
-        json.dumps(
-            [
-                {
-                    "id": 1,
-                    "category": "Blazer",
-                    "color": "navy",
-                    "brand": "Ann Taylor",
-                    "fit_notes": "fitted",
-                    "images": {"hang": "images/1_hang.jpg", "worn": "images/1_worn.jpg", "tag": "images/1_tag.jpg"},
-                }
-            ]
-        )
-    )
-    return create_app(tmp_path)
+    return make_app(tmp_path, wardrobe=WARDROBE)
 
 
 def _envelope(result_payload: dict) -> str:

@@ -2,6 +2,7 @@ const app = document.getElementById("app");
 const navPlan = document.getElementById("nav-plan");
 const navWardrobe = document.getElementById("nav-wardrobe");
 const navHistory = document.getElementById("nav-history");
+const profileSwitcher = document.getElementById("profile-switcher");
 
 const state = {
   wardrobeById: new Map(),
@@ -1003,4 +1004,50 @@ navPlan.onclick = renderPlanScreen;
 navWardrobe.onclick = renderWardrobeScreen;
 navHistory.onclick = () => renderHistoryScreen(false);
 
+// Switching profiles is a hard reset -- a different profile's wardrobe,
+// settings, and history are entirely separate, so any cached state from
+// the previous profile must not leak into the next screen.
+function resetProfileState() {
+  state.wardrobeById.clear();
+  state.scenario = "";
+  state.questionsResult = null;
+  state.outfitsResult = null;
+  state.carouselIndex = 0;
+}
+
+async function initProfileSwitcher() {
+  try {
+    const [profiles, current] = await Promise.all([fetchJSON("/api/profiles"), fetchJSON("/api/profile")]);
+    profileSwitcher.innerHTML = "";
+    profiles.forEach((profile) => {
+      const option = document.createElement("option");
+      option.value = profile.id;
+      option.textContent = profile.name;
+      profileSwitcher.appendChild(option);
+    });
+    profileSwitcher.value = current.profile;
+    profileSwitcher.onchange = async () => {
+      const token = beginRender();
+      try {
+        await fetchJSON("/api/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ profile: profileSwitcher.value }),
+        });
+        if (!isCurrent(token)) return;
+        resetProfileState();
+        renderPlanScreen();
+      } catch (error) {
+        if (!isCurrent(token)) return;
+        renderError(error.message);
+      }
+    };
+  } catch (error) {
+    // Non-fatal: the app still works for whichever profile is already
+    // active server-side, just without a visible switcher.
+    profileSwitcher.style.display = "none";
+  }
+}
+
+initProfileSwitcher();
 renderPlanScreen();
