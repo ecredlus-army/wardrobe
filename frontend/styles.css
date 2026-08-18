@@ -706,7 +706,10 @@ button.link.is-busy::after {
 }
 
 .wardrobe-tile span {
-  overflow-wrap: anywhere;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wardrobe-tile:hover {

@@ -920,6 +920,7 @@ function renderWardrobeGrid() {
       img.alt = `${item.category} (${item.color || "unknown color"})`;
       const caption = document.createElement("span");
       caption.textContent = item.color || item.category;
+      caption.title = caption.textContent;
       tile.append(img, caption);
       tile.onclick = () => renderWardrobeItemDetail(item);
       grid.appendChild(tile);
