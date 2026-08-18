@@ -46,17 +46,30 @@ pytest -v
 
 ## Moving this to another machine
 
-This project is copied directly (zip/drive), not cloned via git remote.
+This project lives at `https://github.com/ecredlus-army/wardrobe.git`.
 When moving to a new machine:
 
-1. Copy the whole `wardrobe_app` folder, **except** `.venv/` (it's
-   platform-specific — recreate it fresh with the setup steps above).
-2. `data/wardrobe.json` and the wardrobe photos come along with the copy
-   and need no changes.
-3. `data/history.json` and `data/settings.json` (if present) come along
-   too — your saved home location and past choices carry over.
-4. On the new machine, make sure `claude` is installed and you're logged
-   in there — the CLI login is per-machine and isn't part of the copy.
+1. Clone the repo: `git clone https://github.com/ecredlus-army/wardrobe.git`.
+2. Run the setup steps above (`.venv` is platform-specific and gitignored
+   — never carried over, always created fresh on each machine).
+3. `data/profiles.json`, each profile's `wardrobe.json`, and the wardrobe
+   photos are tracked in git and come along with the clone automatically.
+4. **Per-profile `settings.json` (home location), `history.json` (past
+   choices/favorites), and `data/current_profile.json` (last-active
+   profile) are gitignored on purpose** — they're personal, machine-
+   generated data, not source. They will **not** be on the new machine
+   after a clone: each profile will see the one-time home-location prompt
+   again, and history starts empty there. If you want that continuity
+   instead, copy those specific files over from the old machine by hand
+   (e.g. via AirDrop/drive) after cloning:
+   - `data/current_profile.json`
+   - `data/profiles/<name>/settings.json`
+   - `data/profiles/<name>/history.json`
+5. On the new machine, make sure `claude` is installed and you're logged
+   in there — the CLI login is per-machine and isn't part of the repo.
+6. Future updates: commit and push from wherever you're actively working,
+   `git pull` on the other machine to catch up — no more re-copying the
+   whole folder each time.
 
 ## Troubleshooting
 
