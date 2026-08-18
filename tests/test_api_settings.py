@@ -25,6 +25,46 @@ def test_get_wardrobe_returns_items(tmp_path):
     assert response.json() == [{"id": 1, "category": "Blazer"}]
 
 
+def test_patch_wardrobe_item_updates_and_persists(tmp_path):
+    client = TestClient(_make_app(tmp_path))
+
+    response = client.patch("/api/wardrobe/1", json={"color": "Forest green", "brand": "Ann Taylor"})
+
+    assert response.status_code == 200
+    assert response.json() == {"id": 1, "category": "Blazer", "color": "Forest green", "brand": "Ann Taylor"}
+    # Persisted -- a fresh GET sees the same update, not just the PATCH response.
+    assert client.get("/api/wardrobe").json()[0]["color"] == "Forest green"
+
+
+def test_patch_wardrobe_item_omitted_fields_stay_untouched(tmp_path):
+    client = TestClient(_make_app(tmp_path))
+    client.patch("/api/wardrobe/1", json={"color": "Forest green"})
+
+    response = client.patch("/api/wardrobe/1", json={"brand": "Ann Taylor"})
+
+    assert response.status_code == 200
+    assert response.json()["color"] == "Forest green"
+    assert response.json()["brand"] == "Ann Taylor"
+
+
+def test_patch_wardrobe_item_returns_404_for_missing_id(tmp_path):
+    client = TestClient(_make_app(tmp_path))
+
+    response = client.patch("/api/wardrobe/999", json={"color": "Navy"})
+
+    assert response.status_code == 404
+
+
+def test_patch_wardrobe_item_ignores_id_and_images_fields(tmp_path):
+    client = TestClient(_make_app(tmp_path))
+
+    response = client.patch("/api/wardrobe/1", json={"id": 999, "images": {"worn": "hacked.jpg"}, "color": "Navy"})
+
+    assert response.status_code == 200
+    assert response.json()["id"] == 1
+    assert "images" not in response.json()
+
+
 def test_get_settings_returns_null_when_unset(tmp_path):
     client = TestClient(_make_app(tmp_path))
 

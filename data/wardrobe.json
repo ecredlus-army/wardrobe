@@ -22,7 +22,8 @@
       "hang": "original/IMG_1638.heic",
       "tag": "original/IMG_1639.heic",
       "worn": "original/IMG_1640.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 2,
@@ -33,7 +34,7 @@
     "pockets": "2 welt pockets",
     "lining": "Unlined/self-lined",
     "size": null,
-    "fabric": "100% Polyester (dry clean only)",
+    "fabric": "100% Polyester",
     "style_code": null,
     "season_code": null,
     "fit_notes": "Cropped length, fitted",
@@ -47,7 +48,8 @@
       "hang": "original/IMG_1641.heic",
       "tag": "original/IMG_1642.heic",
       "worn": "original/IMG_1643.heic"
-    }
+    },
+    "dry_clean_only": true
   },
   {
     "id": 3,
@@ -72,7 +74,8 @@
       "hang": "original/IMG_1644.heic",
       "tag": "original/IMG_1645.heic",
       "worn": "original/IMG_1646.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 4,
@@ -85,7 +88,7 @@
     "size": null,
     "fabric": null,
     "style_code": "AZ565",
-    "season_code": "HO23",
+    "season_code": "Holiday",
     "fit_notes": "Fitted, hits at hip",
     "flags": "Size and fabric content not captured (tag angle showed only style code)",
     "images": {
@@ -97,7 +100,8 @@
       "hang": "original/IMG_1647.heic",
       "tag": "original/IMG_1648.heic",
       "worn": "original/IMG_1649.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 5,
@@ -110,7 +114,7 @@
     "size": null,
     "fabric": null,
     "style_code": "S/366602-00, LNL BERRY BRUS",
-    "season_code": "FA18",
+    "season_code": "Fall",
     "fit_notes": "True to body, hem at hip",
     "flags": "Brand inferred (not directly visible); fabric/size not captured",
     "images": {
@@ -122,7 +126,8 @@
       "hang": "original/IMG_1650.heic",
       "tag": "original/IMG_1651.heic",
       "worn": "original/IMG_1652.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 6,
@@ -135,7 +140,7 @@
     "size": null,
     "fabric": null,
     "style_code": "S/366585-00, UNSTRUCTURED",
-    "season_code": "FALL18",
+    "season_code": "Fall",
     "fit_notes": "Relaxed, unstructured shoulder",
     "flags": "Size and fabric content not captured",
     "images": {
@@ -147,7 +152,8 @@
       "hang": "original/IMG_1653.heic",
       "tag": "original/IMG_1654.heic",
       "worn": "original/IMG_1655.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 7,
@@ -172,7 +178,8 @@
       "hang": "original/IMG_1656.heic",
       "tag": "original/IMG_1657.heic",
       "worn": "original/IMG_1658.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 8,
@@ -185,7 +192,7 @@
     "size": null,
     "fabric": "~52% Cotton / 33% Viscose / 10% Polyester / 5% Elastane",
     "style_code": "S/493069-00",
-    "season_code": "FALL19",
+    "season_code": "Fall",
     "fit_notes": "Cropped, tapered leg",
     "flags": "Brand inferred; size not captured",
     "images": {
@@ -197,7 +204,8 @@
       "hang": "original/IMG_1659.heic",
       "tag": "original/IMG_1660.heic",
       "worn": "original/IMG_1661.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 9,
@@ -210,7 +218,7 @@
     "size": null,
     "fabric": "Cotton/Viscose/Elastane blend (exact % not legible)",
     "style_code": "S/366797-00",
-    "season_code": "FALL18",
+    "season_code": "Fall",
     "fit_notes": "Cropped, tapered leg",
     "flags": "Brand inferred; exact fabric % blurry",
     "images": {
@@ -222,7 +230,8 @@
       "hang": "original/IMG_1662.heic",
       "tag": "original/IMG_1663.heic",
       "worn": "original/IMG_1664.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 10,
@@ -247,7 +256,8 @@
       "hang": "original/IMG_1665.heic",
       "tag": "original/IMG_1666.heic",
       "worn": "original/IMG_1667.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 11,
@@ -272,7 +282,8 @@
       "hang": "original/IMG_1668.heic",
       "tag": "original/IMG_1669.heic",
       "worn": "original/IMG_1671.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 12,
@@ -285,7 +296,7 @@
     "size": null,
     "fabric": "Viscose/Polyamide/Spandex blend (exact % cut off)",
     "style_code": "S/798019-01",
-    "season_code": "SU18",
+    "season_code": "Summer",
     "fit_notes": "Cropped, tapered",
     "flags": "Fabric % partially cut off in tag photo",
     "images": {
@@ -297,7 +308,8 @@
       "hang": "original/IMG_1672.heic",
       "tag": "original/IMG_1673.heic",
       "worn": "original/IMG_1674.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 13,
@@ -310,7 +322,7 @@
     "size": null,
     "fabric": null,
     "style_code": "S/396262-00",
-    "season_code": "HOL18",
+    "season_code": "Holiday",
     "fit_notes": "Straight leg, full length",
     "flags": "Fabric content not captured (blocked by hand in photo)",
     "images": {
@@ -322,7 +334,8 @@
       "hang": "original/IMG_1675.heic",
       "tag": "original/IMG_1676.heic",
       "worn": "original/IMG_1677.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 14,
@@ -335,7 +348,7 @@
     "size": null,
     "fabric": null,
     "style_code": "S/493050-05",
-    "season_code": "FALL19",
+    "season_code": "Fall",
     "fit_notes": "Cropped, tapered",
     "flags": "Fabric content not captured (blocked by hand in photo)",
     "images": {
@@ -347,7 +360,8 @@
       "hang": "original/IMG_1678.heic",
       "tag": "original/IMG_1679.heic",
       "worn": "original/IMG_1680.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 15,
@@ -360,7 +374,7 @@
     "size": null,
     "fabric": null,
     "style_code": "s/587557",
-    "season_code": "SP22",
+    "season_code": "Spring",
     "fit_notes": "Cropped, tapered",
     "flags": "Brand and fabric content not visible in either photo",
     "images": {
@@ -372,7 +386,8 @@
       "hang": "original/IMG_1681.heic",
       "tag": "original/IMG_1682.heic",
       "worn": "original/IMG_1683.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 16,
@@ -385,7 +400,7 @@
     "size": null,
     "fabric": null,
     "style_code": "S/597109",
-    "season_code": "FA22",
+    "season_code": "Fall",
     "fit_notes": "Relaxed fit, elastic cuffs",
     "flags": "Fabric content not captured (tag photo showed only style code)",
     "images": {
@@ -397,7 +412,8 @@
       "hang": "original/IMG_1684.heic",
       "tag": "original/IMG_1685.heic",
       "worn": "original/IMG_1686.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 17,
@@ -422,7 +438,8 @@
       "hang": "original/IMG_1687.heic",
       "tag": "original/IMG_1688.heic",
       "worn": "original/IMG_1689.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 18,
@@ -446,7 +463,8 @@
     "original_files": {
       "hang": "original/IMG_1690.heic",
       "worn": "original/IMG_1691.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 19,
@@ -459,7 +477,7 @@
     "size": null,
     "fabric": null,
     "style_code": "CG780",
-    "season_code": "SU26",
+    "season_code": "Summer",
     "fit_notes": "Classic tee fit",
     "flags": "Brand and fabric content not visible in tag photo",
     "images": {
@@ -471,7 +489,8 @@
       "hang": "original/IMG_1692.heic",
       "tag": "original/IMG_1693.heic",
       "worn": "original/IMG_1694.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 20,
@@ -484,7 +503,7 @@
     "size": null,
     "fabric": null,
     "style_code": "S/850585-01",
-    "season_code": "HOL21",
+    "season_code": "Holiday",
     "fit_notes": "Relaxed, curved hem",
     "flags": "Fabric content not captured (tag photo showed only care symbols)",
     "images": {
@@ -496,7 +515,8 @@
       "hang": "original/IMG_1695.heic",
       "tag": "original/IMG_1696.heic",
       "worn": "original/IMG_1697.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 21,
@@ -521,7 +541,8 @@
       "hang": "original/IMG_1698.heic",
       "tag": "original/IMG_1699.heic",
       "worn": "original/IMG_1700.heic"
-    }
+    },
+    "dry_clean_only": false
   },
   {
     "id": 22,
@@ -546,6 +567,7 @@
       "hang": "original/IMG_1701.heic",
       "tag": "original/IMG_1702.heic",
       "worn": "original/IMG_1703.heic"
-    }
+    },
+    "dry_clean_only": false
   }
 ]

@@ -760,17 +760,116 @@ async function renderHistoryScreen(showFavoritesOnly = false) {
   }
 }
 
-const WARDROBE_DETAIL_FIELDS = [
-  ["brand", "Brand"],
-  ["color", "Color"],
-  ["size", "Size"],
-  ["fabric", "Fabric"],
-  ["fit_notes", "Fit"],
-  ["closure", "Closure"],
-  ["pockets", "Pockets"],
-  ["lining", "Lining"],
-  ["flags", "Notes"],
+// Fixed choices for fields that are a closed set rather than something that
+// grows as the wardrobe grows.
+const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "0", "2", "4", "6", "8", "10", "12"];
+const SEASON_OPTIONS = ["Spring", "Summer", "Fall", "Winter", "Holiday"];
+
+const WARDROBE_EDIT_FIELDS = [
+  { key: "category", label: "Category", type: "autocomplete" },
+  { key: "brand", label: "Brand", type: "text" },
+  { key: "color", label: "Color", type: "autocomplete" },
+  { key: "size", label: "Size", type: "select-fixed", options: SIZE_OPTIONS },
+  { key: "fabric", label: "Fabric", type: "textarea" },
+  { key: "dry_clean_only", label: "Dry clean only", type: "checkbox" },
+  { key: "fit_notes", label: "Fit", type: "text" },
+  { key: "closure", label: "Closure", type: "text" },
+  { key: "pockets", label: "Pockets", type: "text" },
+  { key: "lining", label: "Lining", type: "text" },
+  { key: "style_code", label: "Style code", type: "text" },
+  { key: "season_code", label: "Season", type: "select-fixed", options: SEASON_OPTIONS },
+  { key: "flags", label: "Notes", type: "textarea" },
 ];
+
+// Distinct existing values for a field, for autocomplete suggestions -- e.g. every
+// category or color already in the wardrobe, so editing converges on consistent
+// spellings instead of drifting (typing a new value is still always allowed).
+function uniqueFieldValues(key) {
+  const values = new Set();
+  state.wardrobeById.forEach((item) => {
+    if (item[key]) values.add(item[key]);
+  });
+  return [...values].sort();
+}
+
+function buildEditField(item, field) {
+  const wrapper = document.createElement("div");
+  wrapper.className = field.type === "textarea" ? "field multiline" : "field";
+  const label = document.createElement("label");
+  label.textContent = field.label;
+  wrapper.appendChild(label);
+
+  let control;
+  if (field.type === "checkbox") {
+    control = document.createElement("input");
+    control.type = "checkbox";
+    control.checked = Boolean(item[field.key]);
+  } else if (field.type === "textarea") {
+    control = document.createElement("textarea");
+    control.rows = 2;
+    control.value = item[field.key] || "";
+  } else if (field.type === "select-fixed") {
+    control = document.createElement("select");
+    const currentValue = item[field.key] || "";
+    const options = [...field.options];
+    if (currentValue && !options.includes(currentValue)) options.unshift(currentValue);
+    options.unshift("");
+    options.forEach((value) => {
+      const optionEl = document.createElement("option");
+      optionEl.value = value;
+      optionEl.textContent = value || "—";
+      control.appendChild(optionEl);
+    });
+    control.value = currentValue;
+  } else if (field.type === "autocomplete") {
+    control = document.createElement("input");
+    control.type = "text";
+    control.value = item[field.key] || "";
+    const listId = `${field.key}-options`;
+    control.setAttribute("list", listId);
+    const datalist = document.createElement("datalist");
+    datalist.id = listId;
+    uniqueFieldValues(field.key).forEach((value) => {
+      const optionEl = document.createElement("option");
+      optionEl.value = value;
+      datalist.appendChild(optionEl);
+    });
+    wrapper.appendChild(datalist);
+  } else {
+    control = document.createElement("input");
+    control.type = "text";
+    control.value = item[field.key] || "";
+  }
+  wrapper.appendChild(control);
+  return { wrapper, control };
+}
+
+function readEditFieldValue(field, control) {
+  if (field.type === "checkbox") return control.checked;
+  const raw = control.value.trim();
+  return raw === "" ? null : raw;
+}
+
+function openLightbox(src, alt) {
+  const overlay = document.createElement("div");
+  overlay.className = "lightbox-overlay";
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = alt;
+  overlay.appendChild(img);
+
+  function close() {
+    overlay.remove();
+    document.removeEventListener("keydown", onKey);
+  }
+  function onKey(event) {
+    if (event.key === "Escape") close();
+  }
+
+  overlay.onclick = close;
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(overlay);
+}
 
 async function renderWardrobeScreen() {
   const token = beginRender();
@@ -851,24 +950,51 @@ function renderWardrobeItemDetail(item) {
     const path = item.images[key];
     if (!path) return;
     const img = document.createElement("img");
+    img.className = "zoomable";
     img.src = `/${path}`;
     img.alt = `${item.category} — ${key}`;
+    img.onclick = () => openLightbox(img.src, img.alt);
     photos.appendChild(img);
   });
   app.appendChild(photos);
 
-  const list = document.createElement("dl");
-  list.className = "wardrobe-detail-list";
-  WARDROBE_DETAIL_FIELDS.forEach(([key, label]) => {
-    const value = item[key];
-    if (!value) return;
-    const dt = document.createElement("dt");
-    dt.textContent = label;
-    const dd = document.createElement("dd");
-    dd.textContent = value;
-    list.append(dt, dd);
+  const form = document.createElement("div");
+  form.className = "wardrobe-edit-form";
+  const controls = {};
+  WARDROBE_EDIT_FIELDS.forEach((field) => {
+    const { wrapper, control } = buildEditField(item, field);
+    form.appendChild(wrapper);
+    controls[field.key] = control;
   });
-  app.appendChild(list);
+  app.appendChild(form);
+
+  const saveButton = document.createElement("button");
+  saveButton.className = "primary";
+  saveButton.textContent = "Save changes";
+  saveButton.onclick = async () => {
+    const token = beginRender();
+    setBusy(saveButton, "Saving…");
+    const updates = {};
+    WARDROBE_EDIT_FIELDS.forEach((field) => {
+      updates[field.key] = readEditFieldValue(field, controls[field.key]);
+    });
+    try {
+      const updated = await fetchJSON(`/api/wardrobe/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      if (!isCurrent(token)) return;
+      state.wardrobeById.set(updated.id, updated);
+      renderWardrobeItemDetail(updated);
+    } catch (error) {
+      if (!isCurrent(token)) return;
+      renderError(error.message);
+    } finally {
+      clearBusy(saveButton);
+    }
+  };
+  app.appendChild(saveButton);
 
   animateIn();
 }

@@ -45,6 +45,22 @@ class FavoriteRequest(BaseModel):
     favorite: bool
 
 
+class WardrobeItemUpdate(BaseModel):
+    category: str | None = None
+    brand: str | None = None
+    color: str | None = None
+    closure: str | None = None
+    pockets: str | None = None
+    lining: str | None = None
+    size: str | None = None
+    fabric: str | None = None
+    style_code: str | None = None
+    season_code: str | None = None
+    fit_notes: str | None = None
+    flags: str | None = None
+    dry_clean_only: bool | None = None
+
+
 def create_app(base_dir: Path) -> FastAPI:
     app = FastAPI()
     data_dir = base_dir / "data"
@@ -71,6 +87,16 @@ def create_app(base_dir: Path) -> FastAPI:
     @app.get("/api/wardrobe")
     def get_wardrobe():
         return wardrobe_store.load_wardrobe(data_dir / "wardrobe.json")
+
+    @app.patch("/api/wardrobe/{item_id}")
+    def patch_wardrobe_item(item_id: int, req: WardrobeItemUpdate):
+        # exclude_unset (not exclude_none): a field explicitly sent as null clears it,
+        # but a field the client never mentioned is left untouched.
+        updates = req.model_dump(exclude_unset=True)
+        updated = wardrobe_store.update_item(data_dir / "wardrobe.json", item_id, updates)
+        if updated is None:
+            raise HTTPException(status_code=404, detail=f"No wardrobe item with id {item_id}")
+        return updated
 
     @app.get("/api/settings")
     def get_settings():
