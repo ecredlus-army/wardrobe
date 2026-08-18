@@ -11,6 +11,7 @@ weather.
 - Python 3.10+
 - The `claude` CLI installed and logged in (`claude` should work from a
   normal terminal on this machine — this app shells out to it)
+    `claude auth login`
 - Internet access for Open-Meteo weather lookups (falls back gracefully
   if unavailable)
 
